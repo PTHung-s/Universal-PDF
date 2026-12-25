@@ -263,10 +263,10 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
       {!doc ? <div className="space-y-4 p-5">
         <div className="mt-2 inline-flex rounded-xl bg-accent p-3 text-primary"><LockKeyhole size={21} /></div>
         <h2 className="text-base font-semibold">{t('Server tools & AI', 'Công cụ máy chủ và AI')}</h2>
-        <p className="text-muted-foreground">{t('Upload a copy to process pages, ask questions and keep version history. Your PDF stays local until you upload it.', 'Tải bản sao lên để xử lý trang, đặt câu hỏi và lưu lịch sử. PDF vẫn ở trên máy cho đến khi bạn tải lên.')}</p>
+        <p className="text-muted-foreground">{t('Upload a copy for advanced tools and chat. The original stays on your device.', 'Tải bản sao lên để dùng công cụ và hỏi đáp. Bản gốc vẫn trên thiết bị.')}</p>
         <div className="rounded-lg border border-border p-3"><strong>{name}</strong><p className="mt-1 text-xs text-muted-foreground">{t('32 MiB max · 30-day retention', 'Tối đa 32 MiB · Lưu 30 ngày')}</p></div>
         <button onClick={sync} className={`${primary} w-full`}><CloudUpload size={16} />{t('Upload PDF to server', 'Tải PDF lên máy chủ')}</button>
-        <p className="text-xs text-muted-foreground">{t('Sync further edits manually. Delete the server copy at any time.', 'Đồng bộ thủ công các chỉnh sửa sau. Bạn có thể xóa bản trên máy chủ bất cứ lúc nào.')}</p>
+        <p className="text-xs text-muted-foreground">{t('Sync further edits manually. Delete the server copy at any time.', 'Đồng bộ thủ công. Có thể xóa bản trên máy chủ bất cứ lúc nào.')}</p>
       </div> : <>
         <div className="flex border-b border-border px-2">{tabs.map(([id, Icon, label]) => <button key={id} aria-pressed={tab === id} onClick={() => id === 'history' ? history() : setTab(id)} className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-xs font-medium ${tab === id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}><Icon size={14} />{label}</button>)}</div>
         <div className="p-4">

@@ -14,8 +14,8 @@ export type ConvertToolsProps = {
 export type CreateToolsProps = {lang:Lang; open:(file:File)=>void}
 
 const panel = 'grid min-w-0 w-full gap-3 text-left text-sm disabled:opacity-70'
-const field = 'mt-1 block w-full min-w-0 rounded-lg border border-current/20 bg-transparent px-2 py-2 text-sm focus:outline-indigo-500 dark:[&>option]:bg-slate-900'
-const primary = 'cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-wait'
+const field = 'mt-1 block w-full min-w-0 rounded-lg border border-current/20 bg-transparent px-2 py-2 text-sm focus:outline-primary [&>option]:bg-card'
+const primary = 'cursor-pointer rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground hover:brightness-95 disabled:cursor-wait'
 const hint = 'text-xs leading-5 opacity-75'
 const messages:Record<string,[string,string]> = {
   pptx:['Choose an unencrypted PPTX with readable slide text.','Chọn tệp PPTX không mã hóa có văn bản trên trang chiếu.'],

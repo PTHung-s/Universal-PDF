@@ -59,7 +59,6 @@ export function Recent({lang, open}: {lang:'vi'|'en'; open:(file:File, resume:Re
   }
   return <section className="space-y-3 p-3">
     <TokenField lang={lang} />
-    <h2 className="font-semibold">{t('PDF đã đồng bộ','Synced PDFs')}</h2>
     <p className="text-sm text-muted-foreground">{t('Tên tệp gốc được giữ trên thiết bị. Chọn theo mã tài liệu và thời điểm lưu.', 'Filenames stay on your device. Choose by document ID and save time.')}</p>
     <button className={action} disabled={busy} onClick={()=>void load()}>{busy ? t('Đang tải…','Loading…') : heads ? t('Làm mới','Refresh') : t('Xem danh sách trên máy chủ','List server copies')}</button>
     {message && <p role="alert">{message}</p>}

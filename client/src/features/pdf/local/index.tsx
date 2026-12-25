@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { tools, type Tool, type Job, type Result, type Info } from './model'
 
 export type LocalToolsProps = {
+  initialTool?: Tool
+  onToolChange?: (tool: Tool) => void
   lang: 'vi' | 'en'
   snapshot: () => Promise<Uint8Array>
   apply: (bytes: Uint8Array, label: string) => void
@@ -14,9 +16,9 @@ export function LocalTools(props: LocalToolsProps) {
   return <Panel key={props.name} {...props} />
 }
 
-function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
+function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: LocalToolsProps) {
   const t = (en: string, vi: string) => (lang === 'vi' ? vi : en)
-  const [op, setOp] = useState<Tool>('merge')
+  const [op, setOp] = useState<Tool>(initialTool ?? 'merge')
   const [info, setInfo] = useState<Info>()
   const [order, setOrder] = useState<number[]>([])
   const [range, setRange] = useState('')
@@ -192,7 +194,7 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
   return (
     <section className="w-full min-w-0 max-w-[340px] space-y-3 p-3 text-xs break-words" aria-busy={busy}>
       <label className="block font-medium">
-        {t('Local PDF tools', 'Công cụ PDF cục bộ')}
+        {t('Tool', 'Công cụ')}
         <select
           className={input}
           disabled={busy}
@@ -200,6 +202,7 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
           onChange={(e) => {
             const next = e.target.value as Tool
             setOp(next)
+            onToolChange?.(next)
             setOpenPage('')
             setMessage('')
             setInfo(undefined)

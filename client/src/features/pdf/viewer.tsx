@@ -309,7 +309,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
       session.current.navigate(event.key);
     }}>
     <div ref={host} className="min-h-0 min-w-0 flex-1" />
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 border-t px-3 py-1 text-xs">
+    <div className="ps-view-controls">
       {navigation && <ViewerPalette lang={lang} outline={outline} getSource={() => session.current?.palette()} />}
       <div className="mr-auto flex items-center gap-1">
         <button type="button" className="p-1" title={`${back} (Alt+←)`} aria-label={back} aria-keyshortcuts="Alt+ArrowLeft" disabled={!navigation?.back} onClick={() => session.current?.navigate("ArrowLeft")}><ArrowLeft size={16}/></button>

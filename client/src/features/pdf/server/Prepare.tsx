@@ -64,14 +64,14 @@ export function Prepare({ lang, open }: Props) {
     }
   }
 
-  return <details className="mx-auto w-full max-w-md text-left text-sm" onToggle={event => {
+  return <details className="ps-prepare" onToggle={event => {
     if (!event.currentTarget.open) {
       active.current?.abort()
       if (password.current) password.current.value = ''
       setError('')
     }
   }}>
-    <summary className="cursor-pointer text-center font-medium text-primary">{t('Repair or unlock a PDF', 'Sửa hoặc mở khóa PDF')}</summary>
+    <summary className="cursor-pointer font-medium">{t('Repair or unlock a PDF', 'Sửa hoặc mở khóa PDF')}</summary>
     <form onSubmit={submit} autoComplete="off" className="mt-3 rounded-xl border bg-card p-4">
       <fieldset disabled={busy} className="min-w-0 space-y-3">
         <TokenField lang={lang} />
