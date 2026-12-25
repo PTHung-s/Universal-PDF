@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #14213c;
+  --card: #fff;
+  --primary: #4338ca;
+  --primary-foreground: white;
+  --muted: #f1f5f9;
+  --muted-foreground: #526078;
+  --border: #d8e0ea;
+  --accent: #e0e7ff;
+  --destructive: #be123c;
+  --success: #047857;
+  --warning: #a16207;
+}
+.dark {
+  --background: #101422;
+  --foreground: #f1f5f9;
+  --card: #1a2030;
+  --primary: #a5b4fc;
+  --primary-foreground: #141830;
+  --muted: #232d43;
+  --muted-foreground: #b5bfd4;
+  --border: #39445c;
+  --accent: #303967;
+  --destructive: #fda4af;
+  --success: #6ee7b7;
+  --warning: #fcd34d;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+@layer base {
+  * { border-color: var(--border); }
+  body { font-family: system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+}

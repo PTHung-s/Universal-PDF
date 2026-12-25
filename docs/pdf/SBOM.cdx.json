@@ -1,0 +1,6118 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "properties": [
+      {
+        "name": "pdf:base",
+        "value": "standalone-pdf-packages"
+      },
+      {
+        "name": "pdf:lockSha256",
+        "value": "c89cbfc4c205c6f8551c23db2cc87ca4a068535bfb05d90678df5ee91d664922"
+      },
+      {
+        "name": "pdf:noticesSha256",
+        "value": "5268c5af89328d4ecd65a9e31d3414f91ad655f2a599a4e5a7ab947716eab5db"
+      },
+      {
+        "name": "pdf:review",
+        "value": "incomplete"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/core@2.15.1",
+      "name": "@embedpdf/core",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/core"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/core/-/core-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/core@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8cff9faac08cf91550dec31ee9bab4fa26a603e61d1dc16b5f138808b7bc73ec4003e7b8fff534039cacfc1ff780921ee19fa1c1c2a9561651bd9adb9c7ed072"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/engines@2.15.1",
+      "name": "@embedpdf/engines",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/engines"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/engines/-/engines-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #93d703157b58b925e1336f1088ca92f76dc55d3a015fe3e7529038a968d29c2a"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/engines@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ce286d154b4d9ede523224aa36f933865eede6c474f10271e6a43b85fdf8af38e7c490c27483ca5413fcad48e566df0702b30a0b52fd5d3be7210d56b8a75455"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-arabic@1.0.0",
+      "name": "@embedpdf/fonts-arabic",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-arabic"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-arabic/-/fonts-arabic-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-arabic@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4a71af41bf8bc0f6503b65a38ef9665eb259a252547cb61b2d9412698530d6fad0c8cc89293e0b7b0bc9186fa167e633d9fcfb38c210fb819cf7c98638366d3a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-arabic/fonts/NotoNaskhArabic-Bold.ttf",
+      "name": "node_modules/@embedpdf/fonts-arabic/fonts/NotoNaskhArabic-Bold.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-arabic@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2014 Google Inc. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Naskh Arabic"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Licensed under the Apache License, Version 2.0"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #c2e209b8ae38d837508940c9b9b356c7bb75cbff22b1a9853e3a0b124abcd38f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e73a55d7d7cb3a9cbcf8a153347879dc8b2bd7571c9c5dade65aa7422d58272c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-arabic/fonts/NotoNaskhArabic-Regular.ttf",
+      "name": "node_modules/@embedpdf/fonts-arabic/fonts/NotoNaskhArabic-Regular.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-arabic@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2014 Google Inc. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Naskh Arabic"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Licensed under the Apache License, Version 2.0"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #c2e209b8ae38d837508940c9b9b356c7bb75cbff22b1a9853e3a0b124abcd38f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "45664d3913368eb216be981969ed383e31143cef790ae803afd4f69b87d7923b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-hebrew@1.0.0",
+      "name": "@embedpdf/fonts-hebrew",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-hebrew"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-hebrew/-/fonts-hebrew-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-hebrew@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e475402862fb56a3de4f1c400c3ad2a80141c5f9805dd3fc7c8aab3f02482a4a9d2b6eb8ddb39eafc0aa9e7a4edff9cfa05864cf186db56301f411a2a925badb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-hebrew/fonts/NotoSansHebrew-Bold.ttf",
+      "name": "node_modules/@embedpdf/fonts-hebrew/fonts/NotoSansHebrew-Bold.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-hebrew@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2012 Google Inc. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Hebrew"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Licensed under the Apache License, Version 2.0"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #ce98622242034ca537aa4838a1a504852961d80296b50078b1c16a66d4283405"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be57277fb1c1f5c39b5ed10416c742d07100174f4d8fab0a981f07948c09aa07"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-hebrew/fonts/NotoSansHebrew-Regular.ttf",
+      "name": "node_modules/@embedpdf/fonts-hebrew/fonts/NotoSansHebrew-Regular.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-hebrew@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2012 Google Inc. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Hebrew"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Licensed under the Apache License, Version 2.0"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #ce98622242034ca537aa4838a1a504852961d80296b50078b1c16a66d4283405"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "898ed1f83dcebdd4d9abcfc9aa4582fb36f2eeb704a3dcbb588ce01132a40f13"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-jp@1.0.0",
+      "name": "@embedpdf/fonts-jp",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-jp"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-jp/-/fonts-jp-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-jp@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "058dadbff99c20251429ff8cfdb8b37f7454eb93cca8a0a527f7b9a3d9a03226f1c8c2f4390bc40f060c44f3834242a024a5c23b749c1e656f7265e9ea4b7e7c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Black.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Black.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Black"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dbc16d1b4116e6fa08672b148e6f5d0bdb836044fb1d0de3531241a5f6a96bd9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Bold.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Bold.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Bold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9dccc1ed9cf1c6c431cf7b29d884ae745f1db6477bf00503a3714f627599f40"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-DemiLight.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-DemiLight.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese DemiLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f204dc02510fa3be76c7630e0ec607d3dbc0e82ee94bc3d08e34b8152816b2f6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Light.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Light.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2fe18ed5fe8b4a6cc368f78cf54b184c012f93bad115f3de09b2db7db2d6ab46"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Medium.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Medium.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ee91a06b006207c9f82abb97bb8d71557149e952d81ea7bdbc18e5812ff7e5c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Regular.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Regular.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Regular"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dcc75e20d91d09c793fa5a97c9c7678e8b580d0fc255314cbc45c08b075f46f1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Thin.otf",
+      "name": "node_modules/@embedpdf/fonts-jp/fonts/NotoSansJP-Thin.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-jp@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Japanese Thin"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f95be718879bafef35eeaad5c0955fda24345f0cf7a7e7c50666920abbac833"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-kr@1.0.0",
+      "name": "@embedpdf/fonts-kr",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-kr"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-kr/-/fonts-kr-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-kr@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6e1f3c1d74af3814b9f359209a285663b223a7d841b2f9665e88051b92d2371f54040a1b45c6a466214c1a279105cd3a8544a4a68ed686368533fcff49f43c75"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Black.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Black.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Black"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f0fc047330d614ff2595ff694c31ff6fc250e3bec03ccbe73a967a30b22a404"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Bold.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Bold.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Bold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c42058a372749625eeda2dc8c2e54716abd197eeae8249c877cec6ca188c729"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-DemiLight.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-DemiLight.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean DemiLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c969f7039abc030b55bf19fdddf10bc6c678b531cffe0a2ddb590ec6c2fdc746"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Light.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Light.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "43ff24ad9f68a6c6e44d33ee2a97cfbe810150bfb111697e9fd075748fef1cf0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Medium.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Medium.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4b332b131beb3941dfeb6ca76172ac84d0fb792a5fc6b5416a3e5b88abcb156"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Regular.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Regular.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Regular"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff59f91fe8d6e6246f548bb67bf371810af3d5cc53b65e8680461fabd043b506"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Thin.otf",
+      "name": "node_modules/@embedpdf/fonts-kr/fonts/NotoSansKR-Thin.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-kr@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Korean Thin"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "587d4a322e9c9d9e35c87a4e8f2613865258a3a1d707e29f1a13eab00742c745"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-latin@1.0.0",
+      "name": "@embedpdf/fonts-latin",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-latin"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-latin/-/fonts-latin-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-latin@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2cb632b1dafc3bab113738665b73db17701e03cc67aaf3a2e172c57c87cd956e6e119faab0975c7ddefc43bf2c14932195a38060533388c32c9cece6c78eb7ac"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Black.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Black.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Black"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "18ee64cb5a5a842f036857f771e3a35ba9708a6d13b047d573ead088682083b9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-BlackItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-BlackItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Black"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "762c352a46db1bee0638978332d2256001171cfd3983e43b4cde7d5ce4112366"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Bold.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Bold.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "379bda1de5ceb6c81a6e0b7f8346d36e12b3202757fcba90a42dc5a7f8d5df38"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-BoldItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-BoldItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c53c6334c7f7847201ba6ed93e4e00088b2ffae613aef69fb581153f347cac2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraBold.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraBold.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans ExtraBold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d0ba2f6bcc66ff9cadf6c0c8022484ba591db8a170691437485fb95b25dc18b8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraBoldItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraBoldItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans ExtraBold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e86f228fe098f0d2a6edbfb00a42e954c7d6c026353c1df0362145c55c130fb4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraLight.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraLight.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans ExtraLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3b4937b2d0fee94bfc3bec03012339e1a8492783b7c142e4f84bf4b67b7a567b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraLightItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ExtraLightItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans ExtraLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3333d506b937f2057f322971dda56581d3294ccb6a073e5c3018e3a27866b846"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Italic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Italic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "feb3e57888ce3acb604f270c278cfb304c674306518771619ddbdefca42a066b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Light.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Light.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ad161dc21b079cabda74ba05032d63f729fb54ed899e995401bde1e49e19872e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-LightItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-LightItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "43c9b71cd1d78267e6cb255c2efcf7e018bbdf14721691f0a8ae16ff14957357"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Medium.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Medium.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8c1dc004996029f804283dd398ca2a05d4d33ebcba5c0d25ea13fd2026572279"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-MediumItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-MediumItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "79c5da7292be70321fc0e4fec579d1e53b6bf6475e1989254a821baa228e5c04"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Regular.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Regular.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe8c022f48d8dd29f17b744d16f9346f4357e16f7d4f7be58b000ae7c291b614"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-SemiBold.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-SemiBold.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans SemiBold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e691fe27813ec6ed11d0a5be4c6c1f6739996ed682462eaa3244a6185217dd6c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-SemiBoldItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-SemiBoldItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans SemiBold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2278c2c315883b452a3ae4387f57638490c9d7645e334c961129af4e744a4150"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Thin.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-Thin.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Thin"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d425d516c28336928deee0f9c9c56c879c78a282150147fe2f6e872dbe8bfb28"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ThinItalic.ttf",
+      "name": "node_modules/@embedpdf/fonts-latin/fonts/NotoSans-ThinItalic.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans Thin"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6abec7808199441b05e76170cf5b00c5ae0628611b494142836cca8b3b7fe2de"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-sc@1.0.0",
+      "name": "@embedpdf/fonts-sc",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-sc"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-sc/-/fonts-sc-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-sc@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1135e5ed70b06902d24af30edc4503c0c36ab4beb8917d8b945c5aad3462fcdb08186388c54bab19f2adae49ad9ca1eb5b2d630094adea8c4adae261bddbd023"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Bold.otf",
+      "name": "node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Bold.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-sc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans S Chinese Bold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-DemiLight.otf",
+      "name": "node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-DemiLight.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-sc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans S Chinese DemiLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3e035dbcb69d828d6b61f9ea42f87f361977252ec398b8afaed484b50723472"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Light.otf",
+      "name": "node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Light.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-sc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans S Chinese Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f64e48d480449ed82c125d79d673940c10afdd0d72c9d76082ee1913b9811bd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Medium.otf",
+      "name": "node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Medium.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-sc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans S Chinese Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "25033438cfa41f1873d4902b8555956557b765117756bcef96406e023e49578c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Regular.otf",
+      "name": "node_modules/@embedpdf/fonts-sc/fonts/NotoSansHans-Regular.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-sc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans S Chinese Regular"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/fonts-tc@1.0.0",
+      "name": "@embedpdf/fonts-tc",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/fonts-tc"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "OFL-1.1"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/fonts-tc/-/fonts-tc-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #16483c18cd3781c750fbffed480331d14337430c9b0df6d32250e56fc5788f71"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40embedpdf/fonts-tc@1.0.0",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ac66496d50fa0d84b905b5dda443275a4a551742a76abf9bb22c9bda8dfe611c7b3bc7b216e6c40505125089e2ad093af4703a7dcdc68580a0ed3c82fe80fbe9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Black.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Black.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Black"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe9afe2f8521179343ad214e9ee9441d59a42ab9453a29d9d95a53f7627f31f1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Bold.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Bold.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Bold"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "31cad711fe815243664b16fe9f38d39585cffb6db0613c02f38e0bcf4917010b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-DemiLight.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-DemiLight.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese DemiLight"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0e63f3802524757c91390da53926159441c97c0be18409288cd41e2baf0443ab"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Light.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Light.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Light"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb0e411c526b555e18896f397bfc0181e9311afba03a188220b246eed447159a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Medium.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Medium.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Medium"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "83fdce2e2508d9ef01e249994271ff48e0ab8a2db41b5fa8433200d5ca8cd702"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Regular.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Regular.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Regular"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "81f39cffba8b45367a21249720782603b852bee71aad710f8f66fec3d3776af3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Thin.otf",
+      "name": "node_modules/@embedpdf/fonts-tc/fonts/NotoSansHant-Thin.otf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-tc@1.0.0"
+        },
+        {
+          "name": "pdf:review",
+          "value": "verify embedding and provenance"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved."
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans T Chinese Thin"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "Copyright © 2014 Adobe Systems Incorporated\r\nLicensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.html\r\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\r\n"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #7e58e7e5912387f980e603b51dfb619ad30a571e1ac1f3ba4ea556cce9690c9f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78134c5de91f6d5e5473fa6a90f4bfda93c26c45405cefe2771edad0747b1528"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/models@2.15.1",
+      "name": "@embedpdf/models",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/models"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/models/-/models-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #93d703157b58b925e1336f1088ca92f76dc55d3a015fe3e7529038a968d29c2a"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/models@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5168ca9db9b19f20f5c22e69e1479e63f337b678f27d79abefa209878818f057e6ff3ed4aef4b4d8bafdb72002a9fe910dbac5576e66c398118d016cffda4a5e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/pdfium@2.15.1",
+      "name": "@embedpdf/pdfium",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/pdfium"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/pdfium/-/pdfium-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #93d703157b58b925e1336f1088ca92f76dc55d3a015fe3e7529038a968d29c2a"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE.pdfium #442a6ee9dead71c3a2b88a5b3f00adb92e5c859268674b55dee32a98112ca28c"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/pdfium@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a831f88049064904f488cfb4ec7a66dcbcafa01ecf1056d6dd0ca4ebe2cf90460b2587c76a09073353b36250ead840ce849460bb291393374c393dffc36ef1e5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "wasm:node_modules/@embedpdf/pdfium/dist/pdfium.wasm",
+      "name": "node_modules/@embedpdf/pdfium/dist/pdfium.wasm",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/pdfium@2.15.1"
+        },
+        {
+          "name": "pdf:review",
+          "value": "BSD and Apache texts supplied, incomplete component mapping"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "embedded PostScript #cdc7a1f10b2335ed3cf05eb9567460b3e51f0d83550329e046ae24663c42cc51"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "libpng"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "zlib"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "FREETYPE_PROPERTIES"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "openjpeg.h"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "ChromFixedOTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrome Symbol"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrom Sans OTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrom Serif OTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "ChromDingbatsOTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "begincmap"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e4cd023c3dad4a895b3571ca573d3fc51bac6de48360d95283134385b954eaa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-annotation@2.15.1",
+      "name": "@embedpdf/plugin-annotation",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-annotation"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-annotation/-/plugin-annotation-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-annotation@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2e83ea07f0cd952c6373252a71c466e8edaa3f51e2cbab4b2d2cbb42331508a078757a43d7d43aafb9533c3816d07fbd4715b63871c150fbee2a0b125c5e5300"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-attachment@2.15.1",
+      "name": "@embedpdf/plugin-attachment",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-attachment"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-attachment/-/plugin-attachment-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-attachment@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1d5d0a6aabd1955ff45032473d87552b0dcf2dcbaea567bcdf09895f2eb72f4935761e89522c5b1196916c871fed0d1ac53a8067ece0e19664971e319be60dd3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-bookmark@2.15.1",
+      "name": "@embedpdf/plugin-bookmark",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-bookmark"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-bookmark/-/plugin-bookmark-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-bookmark@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "10f1923c8f0bbf8a42028a70d2121db0cff371c6b79781601ba520f97135a97d04250311ff6ce1d29049d0b0b7ac8a9381b3e4983dba5ef931a3915a0a41c054"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-capture@2.15.1",
+      "name": "@embedpdf/plugin-capture",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-capture"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-capture/-/plugin-capture-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-capture@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "05ee508fad5cfcee3fdee38865292f5f9e02e4237671ce9acc8c032aedcc62a17e893929ea69e04980e4bc34f0e4e6c6e64a362457786c13f93f422247892023"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-commands@2.15.1",
+      "name": "@embedpdf/plugin-commands",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-commands"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-commands/-/plugin-commands-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-commands@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a654ef3872ef1dee6aaf5ab1d42beb1f9e982c22d6786362838a72313f655f53130e3ea8d14a0453ef7fbc5c667379dfe693565d8a32d0fe69e0fdade1fead43"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-document-manager@2.15.1",
+      "name": "@embedpdf/plugin-document-manager",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-document-manager"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-document-manager/-/plugin-document-manager-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-document-manager@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0919a7c5c6fc2de7ce588af91a5c86888eb854f1c1a6057962b127913e9c32e18c0a4fefbe01f1d7fe20db222002f0330c5a9cd020a6f51b878d06bfcadb53a5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-export@2.15.1",
+      "name": "@embedpdf/plugin-export",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-export"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-export/-/plugin-export-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-export@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "59b0231c84a75e01b4d35b43c5e2d086d70055533ff1548e22d62af4e49c5341bb17bb76a1e5297054356f54b4fa541dc0fd686b9af0d5b9cc30ca268659a435"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-form@2.15.1",
+      "name": "@embedpdf/plugin-form",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-form"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "missing"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-form/-/plugin-form-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-form@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "193f25efde65a64719bf8f878df6b2b07188bd646f0c086bfc80f66d775710a7cc9cecaaaf0702511f9eb240ae92c65282012c1b4c4e0e722f69072906903b29"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-fullscreen@2.15.1",
+      "name": "@embedpdf/plugin-fullscreen",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-fullscreen"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-fullscreen/-/plugin-fullscreen-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-fullscreen@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "497bc0e10d6dbd61a19b1ba4cda1af2bc5d6b6163d309b5782d724dfd664c3f3c69c7b1d648a337600f66af5a5f2cf340106ddb1a74ac54a891a95fe9285c71b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-history@2.15.1",
+      "name": "@embedpdf/plugin-history",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-history"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-history/-/plugin-history-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-history@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9f6b9275c74ddaabb9fe163a3609f9da2737d0613a82d24233746f87c61f4614eea7686d404d833aae5237a3643f5e18bb3f9a7d7307d688adc3bd11f2a1d403"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-i18n@2.15.1",
+      "name": "@embedpdf/plugin-i18n",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-i18n"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-i18n/-/plugin-i18n-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-i18n@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e540a65a95fe925a16851be294e5bdfbcb25d8d26fbbcdd0ea465c2faf4fea9243e540e31c2b7709b544df3a0b2934a7990669df98b5665762710464edc8c677"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-interaction-manager@2.15.1",
+      "name": "@embedpdf/plugin-interaction-manager",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-interaction-manager"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-interaction-manager/-/plugin-interaction-manager-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-interaction-manager@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e4481005a676c2722850a25793364af829ff6aabfe99a7dfa5dbfc297582912a8b70df1754db9d4bef5ce07b118e2ba169309616642edfe5a2bd3ac8b1ef2ca8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-pan@2.15.1",
+      "name": "@embedpdf/plugin-pan",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-pan"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-pan/-/plugin-pan-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-pan@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9bb879b65e6cf60497d43b653fe55b23b30b7f3e345215bffb8b6c6630f7ba62ba399cae6a47ca294d4f2f4a3562fffa6ec073163be4f08c181d688080e7bd52"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-print@2.15.1",
+      "name": "@embedpdf/plugin-print",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-print"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-print/-/plugin-print-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-print@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c1e62389702140d73776f4cfaa1c17131673467d0d213f37412251bd8dfc9ca07d303c32e16f92a057b1010d5b132fe9c9b72b14a622b284ff6f122758db3c62"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-redaction@2.15.1",
+      "name": "@embedpdf/plugin-redaction",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-redaction"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-redaction/-/plugin-redaction-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-redaction@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "de16e878d42a671928fda8e3441994914aa14f42599b048f04aa9602eb839b63d8ac8a1c228c54d3190eece8abbe1e1acca1f800993f27dba9a3baa3962bd7bc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-render@2.15.1",
+      "name": "@embedpdf/plugin-render",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-render"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-render/-/plugin-render-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-render@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "71bf6c311527c4487ba7ec450f9a7bc64564c434fe08fdfa98177b5558decbd3dd6b3f9ed5f0ba4091253135044bdd4c423e10a6df000fd848cbf55c873a03fa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-rotate@2.15.1",
+      "name": "@embedpdf/plugin-rotate",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-rotate"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-rotate/-/plugin-rotate-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-rotate@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8b22d7a0109a466b0e6cfe7e6c713999e84438bbd8654562cd462d443e8afa2e27bbc6efd569375047b049e952fae3813ca03292a015dcaf21d71e10d1bfedfe"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-scroll@2.15.1",
+      "name": "@embedpdf/plugin-scroll",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-scroll"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-scroll/-/plugin-scroll-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-scroll@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5843229acdf1dcb30f4bfc59bee8d476472da5741829ee80924211b21aa322d8c13636e051ffa886ac9afd0dddad5183e6dcdbd68958279e5b9b090dc3ed2b31"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-search@2.15.1",
+      "name": "@embedpdf/plugin-search",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-search"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-search/-/plugin-search-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-search@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bfff860b6822b5720527587f251fc61096cea846a907a160f3468ef9ba88ede02c3f2096217d34bcebdffc1d41a374670ad7fac06a7ac4acba64e96f1f1dc7f5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-selection@2.15.1",
+      "name": "@embedpdf/plugin-selection",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-selection"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-selection/-/plugin-selection-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-selection@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "99b0bbb8dcd183e0c71d9b3ecd6929a9e01c8a932657e18d10e912998c056397289bb08df94b67d66df5b808648cff7380462ef51ca477d849b956cb9d436a1f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-signature@2.15.1",
+      "name": "@embedpdf/plugin-signature",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-signature"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-signature/-/plugin-signature-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-signature@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bdac1edc5b568dba0c2dcfaffaa36ffbd92a34f0d135ee78e7a4cd5567a405f13194c75038e2ac16928843e619ff0f7be867261659325838e9eade02a43be821"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-spread@2.15.1",
+      "name": "@embedpdf/plugin-spread",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-spread"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-spread/-/plugin-spread-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-spread@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "97255282f8090b8b077b4ffc8f1b9889cbbb2c8e47cbc15fbb62a121bb5a557139b228098d441a8442e27bfce7dfc1ef08d22b46f860785af711358e66f6f7a5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-stamp@2.15.1",
+      "name": "@embedpdf/plugin-stamp",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-stamp"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-stamp/-/plugin-stamp-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-stamp@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4d029ca37ce61c533521af04013e08a484c1d7a5e358d4e1f25f7c92918148457b85bb921f8c3a78bcea84d6fc319fc06507228ebdd18f6ff1b82a37ab714b79"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-thumbnail@2.15.1",
+      "name": "@embedpdf/plugin-thumbnail",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-thumbnail"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-thumbnail/-/plugin-thumbnail-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-thumbnail@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8794ea5ac317423f8ec52a6372186049b66e803a8367e4e2ba41a4306b177af77e34189a3399885ae8f425c4eb7bf5b312b5fced50c4faeb20589ec6b82e07fc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-tiling@2.15.1",
+      "name": "@embedpdf/plugin-tiling",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-tiling"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-tiling/-/plugin-tiling-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-tiling@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d429a58c8d306c2f47b349431ba32c11ccf8e78a6a606ce7faa2142b39e3956e9d99776425d1325c191abd6560e6872ef3ce38111c32986d6fe3bfeb07645e5a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-ui@2.15.1",
+      "name": "@embedpdf/plugin-ui",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-ui"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-ui/-/plugin-ui-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-ui@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e1f098397003a36912ae6f8f02159b41ca969767bdeb94ea106867f201abc6ac40f2d93552c06b4a04c04e6f1712127cf85931911342f78d6e132194336110af"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-viewport@2.15.1",
+      "name": "@embedpdf/plugin-viewport",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-viewport"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-viewport/-/plugin-viewport-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-viewport@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3e8f2f28db9bcac2930c1b7460177ced9d98cdb98c7531024f5553f0604b7d9938566d8fdc35f4761d6c58572d90cd888ebb1c087ded8c7fcc039643b6b0a202"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/plugin-zoom@2.15.1",
+      "name": "@embedpdf/plugin-zoom",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/plugin-zoom"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/plugin-zoom/-/plugin-zoom-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/plugin-zoom@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bb59fae16a4da301501f62dbe19c9444013962a4d6823352a0286dc03306608b0bb711b16bb26cc8d24705ae79a6deac631fc94c2c6b5ff3ac43aca968dae6e3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/snippet@2.15.1",
+      "name": "@embedpdf/snippet",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/snippet"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/snippet/-/snippet-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/embedpdf-cl9qiF45.js #42ebe32fd173d5cb921c38eca5c993d65f66138ecdce0991422bace442b62797"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/snippet@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a65811e4ef49444efa523b0b61760d14f15bc6d78de4644f72c1cb0690d89b6a9c247b0cc5aa4469c3daf86d7e10bc65ca9e17ab30deb92d0abbd3a8e467ef46"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "wasm:node_modules/@embedpdf/snippet/dist/pdfium.wasm",
+      "name": "node_modules/@embedpdf/snippet/dist/pdfium.wasm",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/snippet@2.15.1"
+        },
+        {
+          "name": "pdf:review",
+          "value": "BSD and Apache texts supplied, incomplete component mapping"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "embedded PostScript #cdc7a1f10b2335ed3cf05eb9567460b3e51f0d83550329e046ae24663c42cc51"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "libpng"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "zlib"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "FREETYPE_PROPERTIES"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "openjpeg.h"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "ChromFixedOTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrome Symbol"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrom Sans OTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "Chrom Serif OTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "ChromDingbatsOTF"
+        },
+        {
+          "name": "pdf:unverifiedString",
+          "value": "begincmap"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e4cd023c3dad4a895b3571ca573d3fc51bac6de48360d95283134385b954eaa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40embedpdf/utils@2.15.1",
+      "name": "@embedpdf/utils",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@embedpdf/utils"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@embedpdf/utils/-/utils-2.15.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #f85a60da669c8faf310f8355539b2de9bde6a62bcb9738b64725fa94a849e64e"
+        }
+      ],
+      "version": "2.15.1",
+      "purl": "pkg:npm/%40embedpdf/utils@2.15.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3fd25a3a17cd685b31f8cedbb38b0afaf9014e60873f10d65aacdf3ac1adad8b4b39ee5c80fc03e9f049697a68ad494789947247feb2e1295a577edf74ea21d5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pdf-lib/fontkit@1.1.1",
+      "name": "@pdf-lib/fontkit",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@pdf-lib/fontkit"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@pdf-lib/fontkit/-/fontkit-1.1.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "README.md (declaration only) #05401d2fb0f9f9e2ea95fd1b77e62929e677c014c144cd0bf0cca2b9930243ce"
+        },
+        {
+          "name": "pdf:review",
+          "value": "missing standalone MIT notice and bundled provenance"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #e1f9e7d3fed75921680582ee0a48a86f0e3b7569e52be020e730cce96f4afd7c"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #fc9d129cb53839e58599b096d99173a5b75698d1fa9a9f5e6a0d1ddd0150cdf9"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #1de09f802fcbb69d6796326c20dc90704ab35c85879eac89e1496c73b4ac7a8b"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #f5c1adaa1038a1ceefc3e27d550cefa2ec5703a8ee4e5f70971936278ceb20c7"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #067fa5b9eda238384c9ecd38986909b9eeb2e9eead616923b28484af1acc9a02"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #64a30a4769143c40f92048731bc51f0882ad7f7d11562bb0fda50f4596043c20"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #1e4601741eb1b09a326ea7ccf7216015f8406e702008ce862a076f8758ac68d1"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/fontkit.es.js #de3121ef30db06af00630dd4911e17a7ef0463f96a1aa78e458142da60262730"
+        }
+      ],
+      "version": "1.1.1",
+      "purl": "pkg:npm/%40pdf-lib/fontkit@1.1.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a331dee0acd6a92164bf0e6d20bdf1c48a54b202678bbeb10655ca8b1a2d1561e6eeaaacd36e0176f5e7c2c7bb6fc7e2046c6df341c8914969771a4512be366"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+      "name": "@pdf-lib/standard-fonts",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@pdf-lib/standard-fonts"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@pdf-lib/standard-fonts/-/standard-fonts-1.0.0.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE.md #425f37cebf9e4367683a7fc09bc9627f8a37d6b3d342a379f2680ade7ccd9676"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "README.md (declaration only) #3e0c3b49c5510aaaa748fae75e3b74306485a28628ed9a9a32e8c9db75e866ef"
+        }
+      ],
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "854df404af4850dfecbb4327f5576554ab16052e86ca155faa3c25d458d93784f13fa702c348cfdb0ed5dc77f9b97eccd00649d7abdecbdc84d27cbb49ae7d64"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pdf-lib/upng@1.0.1",
+      "name": "@pdf-lib/upng",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/@pdf-lib/upng"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/@pdf-lib/upng/-/upng-1.0.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #ba8b485276d2a2d1062ce653a3f73c0ea538ddd3847341becf279201daceb4ed"
+        }
+      ],
+      "version": "1.0.1",
+      "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7502b6154310b68c153f4d26b4892cae56617455d064f0beb5a8a1d6ae02bcf679bea77147f2ca05a160d2801fcddd469476575d23dd41fcd09edf95886bc421"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/fflate@0.8.4",
+      "name": "fflate",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/fflate"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551"
+        }
+      ],
+      "version": "0.8.4",
+      "purl": "pkg:npm/fflate@0.8.4",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "df5ccb8ce79426ab0fbc56de1f8d87b496d6b03d72ba8aa6c7caa406bdf8ac2ec56d66cdf11f30745c9da172dc4f6cccf8b8ce757671510e9eee572e6f9beea1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/pako@1.0.11",
+      "name": "pako",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/pako"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "(MIT AND Zlib)"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #9bce71206bb197a44eea817bf9c4091118b153cbe09f7544ed7e5abc536d5bcc"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "constants.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "deflate.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "gzheader.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "inffast.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "inflate.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "inftrees.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "messages.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "trees.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "zstream.js #4125652cdbd6fdba9b60c839df6abeb3fc9da98fca00b4cab15157951e080804"
+        }
+      ],
+      "version": "1.0.11",
+      "purl": "pkg:npm/pako@1.0.11",
+      "licenses": [
+        {
+          "expression": "(MIT AND Zlib)"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e212c1f0fcb8cd971ee6ce3277d5f3a29ab056fff218d855d4197c353982ab5efadc778adbe130553bfe95e19e2f5dc39e1db07dbaa8c153d70883b4cf8b5a63"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/pdf-lib@1.17.1",
+      "name": "pdf-lib",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/pdf-lib"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE.md #d27c33d1aef0584515b54f3ca9bda600bfddb036bcd84e34d0f552518e328439"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #206f555d4a3ae1c2ff9511fd533be90fc08fdca2d6aeadac01edd198b2de03eb"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #d08d0c54efe725584a64c43ad8e40057a81913762fe36f609d79768d7c888d19"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #6e45bee26d09b37a0e41bd16da3033d556ea64c0599360256f5ac2db2996c915"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #e836b9d5f2c8a104e2ddbf9ccd32cd83624a3718cceed705d24863115d119a5c"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #af8d79e99e2dd22b9f944b6ffec1cab7953a27674422a94a32cef3c4389141c8"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #ec5714c142f6237144eb86a7678146010466d9944fdee4d04a21ec8b42fd2d9b"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #3659b0ce82a0b8527516c13f69aa602a3f6c083d0cf8f159628405a7356bc964"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #f19ccafa206de7a3bddd04ce16aeee11ab700cd08f3bb5289d36b299ae84224f"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #25476bffca362730b9112ab21aa5cae9b857ca445bd45cb4b70631fcca517fb1"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "dist/pdf-lib.esm.js #30cda0c96d2f13b1ba41c2458d0b6e809d86fc263ce169cf13f32d32f179f22c"
+        }
+      ],
+      "version": "1.17.1",
+      "purl": "pkg:npm/pdf-lib@1.17.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "57f9a9c890284ec3787273f7d6f734c1f340d7ea76d1ebeaaa76a9d0a2e8454374624fe9df0379d83384b0be2804570b75befa865a4a3edcc9220a3aee3fd72f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/tslib@1.14.1",
+      "name": "tslib",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/pdf-lib/node_modules/tslib"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "0BSD"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "CopyrightNotice.txt #0a139995c305f8a32b2d565b45b2acc372106dd2ed43d6f98e834dee5405e424"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE.txt #0e8d2550baea17eb3072c4f919b36fbf9852bb49dba948549872e713863c0834"
+        }
+      ],
+      "version": "1.14.1",
+      "purl": "pkg:npm/tslib@1.14.1",
+      "licenses": [
+        {
+          "expression": "0BSD"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5e78b7e4d2b38e032bc1ebf2b074c202bb4b0e93efc9ef3357fd04e04c989f8dcfeffeeabd0c0f87d0469077b06ccba5567b5b8a099c4fbadd5f704da3dc1126"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/preact@10.29.8",
+      "name": "preact",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/preact"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "MIT"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/preact/-/preact-10.29.8.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE #ecc934075c786ff5a83b109f49b32b1efb57cd99410e194e15b01dc144dc7fd5"
+        }
+      ],
+      "version": "10.29.8",
+      "purl": "pkg:npm/preact@10.29.8",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7a3d9a559faf67c58eeedbe541644cf4deb70342b317dab899625f0d41e061a2287d663d86eef841d9d0ae3a0f326662dbf9d9e603746c9090178f7142ac74f5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/tslib@2.9.1",
+      "name": "tslib",
+      "properties": [
+        {
+          "name": "pdf:path",
+          "value": "node_modules/tslib"
+        },
+        {
+          "name": "pdf:lockLicense",
+          "value": "0BSD"
+        },
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:resolved",
+          "value": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "CopyrightNotice.txt #7932ec89afeb0991d60e50b13194a73eeefba8976f37a03d3e6b64670f833855"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "LICENSE.txt #0e8d2550baea17eb3072c4f919b36fbf9852bb49dba948549872e713863c0834"
+        }
+      ],
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "licenses": [
+        {
+          "expression": "0BSD"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pikepdf@10.19.0",
+      "name": "pikepdf",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.2.1\nRoot-Is-Purelib: false\nTag: cp312-cp312-win_amd64"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "Pillow>=10.0.1"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "lxml>=4.8"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "packaging"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/LICENSE.txt #4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/CC-BY-4.0-veraPDF.txt #52a06675490a0f1201442a7dbd7f974d69308fd4f8712d5abaef5533b5310161"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/GCC-exception-3.1.txt #f130d9ea1a943d4c29b71d85c0dffc5d2eaa7737bb82af13a4856c508588deae"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/GPL-3.0.txt #8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/README.md #292ba1972ff191c1471be55a7f2c32b99c8b070cc85208405fd619186d2f38a7"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/libjpeg-turbo-README.ijg.txt #bbae7463bcaf38a77c7272d20ea313032a8637790563636a786ffed3254900f4"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/libjpeg-turbo.txt #602392bbd53732d87b84ab9427a3b956618c2a57f912c47cedd7e5ddc15e437f"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/microsoft-visual-cpp-runtime.txt #e685bd832b538cade6bec5c8531ef54eafc1cbb6ffe687b28054d4568757afc7"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/openssl.txt #52eeafa7b5a62df969135fa730531eed25f041a6208184993271b6d429e470c7"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/pdfminer.six.txt #59d44f626250285a1d193bbfefde7735257a8959c60b75696a6f08351b498ab0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/qpdf.txt #58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/sRGB-icc-profile.txt #91f6dfee2746db35ed66ccce5b4ef97f4f7e8211d1c0928e42e6468172cb2315"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pikepdf-10.19.0.dist-info/licenses/third-party-licenses/zlib.txt #cc9738e2c084c19e3cefa49992223ae3ff53e2802917cbb9b16f9f5fd210e464"
+        }
+      ],
+      "version": "10.19.0",
+      "purl": "pkg:pypi/pikepdf@10.19.0",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:qpdf",
+      "name": "qpdf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "version": "12.4.4",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:OpenSSL",
+      "name": "OpenSSL",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "version": "3.6.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:zlib",
+      "name": "zlib",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "version": "1.3.1",
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:libjpeg-turbo",
+      "name": "libjpeg-turbo",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "IJG AND BSD-3-Clause AND Zlib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:msvcp140",
+      "name": "msvcp140",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "version": "14.x"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:veraPDF profiles",
+      "name": "veraPDF profiles",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "CC-BY-4.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pikepdf:pdfminer.six encoding table",
+      "name": "pdfminer.six encoding table",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "Windows third-party-licenses/README.md"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pikepdf.libs/msvcp140-59d325227321d52b9a523ea401ce6787.dll",
+      "name": "pikepdf.libs/msvcp140-59d325227321d52b9a523ea401ce6787.dll",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pikepdf.libs/qpdf30-38583ccb6d487c3db368dd5abef5861c.dll",
+      "name": "pikepdf.libs/qpdf30-38583ccb6d487c3db368dd5abef5861c.dll",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14d6fde0ac512b14bb11e00ca67f92966c9404096af4b6aa1993a7c44992bd30"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pikepdf/_core.cp312-win_amd64.pyd",
+      "name": "pikepdf/_core.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a2d4560cd5eab429e09e4909c873055a4daa149783bdf76c7793e2c741b51b7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pikepdf/pdfa/data/sRGB.icc",
+      "name": "pikepdf/pdfa/data/sRGB.icc",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pikepdf@10.19.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a92d4bae450b76d8b0aa42193df974d75f62738ecebf74f01c5e75b12a95796"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pypdf@6.16.2",
+      "name": "pypdf",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: flit 4.0.2\nRoot-Is-Purelib: true\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdf-6.16.2.dist-info/licenses/LICENSE #a373535803680a06355b3f9db25a8a9c1f1998fe60c97f6c52ce2e9db69f4005"
+        }
+      ],
+      "version": "6.16.2",
+      "purl": "pkg:pypi/pypdf@6.16.2",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pypdfium2@5.13.0",
+      "name": "pypdfium2",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (83.0.0)\nRoot-Is-Purelib: false\nTag: py3-none-win_amd64"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/LICENSES/Apache-2.0.txt #58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/LICENSES/BSD-3-Clause.txt #aa3c7073d5c8959c431cd24db0cba45f62030a9b0fcb29dae5f23a8c4d10ca28"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/LICENSES/CC-BY-4.0.txt #ceb2e79ebba9df1de8823255c9cd9c8779b5dbaeab44b37e319e0cbff057360d"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/abseil.txt #00b3a7b0bb5bd5a1f1983260dfea0c8b404efa2f9c8dfc9968e05f9e76af28c7"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/agg23.txt #c37c68e918a4c33c5115c51f50b4265d5bbd8022016f47bdf76908d21e9e2d13"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/fast_float.txt #f969086056bf8d196df89d0c08a1f10027794b9e98571b556764311c2fd36224"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/freetype.txt #0913b8bfde5016aeb71340a643ec920b30f826c6a2f04c0c0fbd0277e79a28a0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/icu.txt #32269f821f2d566e940a03ad07010dad1f0beada90b75ff62fbb3409d8b0dbfd"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/lcms.txt #29ffb4471177d1dd1c0158eb868f259ceee9c836ec38a4678c0b600b12e6e0d1"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libjpeg_turbo.ijg #bbae7463bcaf38a77c7272d20ea313032a8637790563636a786ffed3254900f4"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libjpeg_turbo.md #ca848e22bc5e7f088f5c0d2d652e272741e6d30e9a913b35e54957475b65bd30"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libopenjpeg.txt #d739bc6a11e4ac7b2ca1140ebd0877efb5d9080f7a751cdfa90250518fd0f679"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libpng.txt #5a6df5708b3df5551169c203d224b4c7e216660a44ebada450ef038bb9b9f53b"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libtiff.txt #994e1a24ac66714ad9b0c947092f9aaac99833bce57923b8cc6279d69b128ae6"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/llvm-libc.txt #442df1664dcd9b2c6f4e7f8952b909b6c494b0efb8dac9e654d17b95fea853cd"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/pdfium-binaries.txt #2b5716f3063e30e19a81f66c995c215692c6371ea1320c751a6f9e16bd084615"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/pdfium.txt #9c02bd700aa6b5d94927456e6a8fc3969d75215bb724a6750a96ad4e6d9d796e"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/simdutf.txt #ac630cbb3ab44d8f6a26281669cfd9f405140a0ef62da8cc3a2898a0ea36fe32"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/zlib.txt #9a2a1ab996d6aea4d097cc6c04a45a5a8009c902a7df9ef3cf7a77c0ecb444cf"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "source headers #56e061b57f674ba9836ab8f9adc61ef54bf85ab2e67c470ae2497a69500e6f79"
+        }
+      ],
+      "version": "5.13.0",
+      "purl": "pkg:pypi/pypdfium2@5.13.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:abseil",
+      "name": "abseil",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/abseil.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:agg23",
+      "name": "agg23",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/agg23.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:fast_float",
+      "name": "fast_float",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/fast_float.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:freetype",
+      "name": "freetype",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/freetype.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:icu",
+      "name": "icu",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/icu.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:lcms",
+      "name": "lcms",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/lcms.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:libjpeg_turbo",
+      "name": "libjpeg_turbo",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libjpeg_turbo.ijg"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libjpeg_turbo.md"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:libopenjpeg",
+      "name": "libopenjpeg",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libopenjpeg.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:libpng",
+      "name": "libpng",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libpng.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:libtiff",
+      "name": "libtiff",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/libtiff.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:llvm-libc",
+      "name": "llvm-libc",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/llvm-libc.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:pdfium-binaries",
+      "name": "pdfium-binaries",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/pdfium-binaries.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:pdfium",
+      "name": "pdfium",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/pdfium.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:simdutf",
+      "name": "simdutf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/simdutf.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "native-pdfium:zlib",
+      "name": "zlib",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "file:pypdfium2_raw/pdfium.dll"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/zlib.txt"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pypdfium2_raw/pdfium.dll",
+      "name": "pypdfium2_raw/pdfium.dll",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pypdfium2@5.13.0"
+        }
+      ],
+      "version": "153.0.7999.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fb898a1f5ace57805834f390407500bdb6ef93eff326a252ad334a8aae809d8e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/fpdf2@2.8.7",
+      "name": "fpdf2",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (82.0.0)\nRoot-Is-Purelib: true\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "defusedxml"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "Pillow!=9.2.*,>=8.3.2"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "fonttools>=4.34.0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "fpdf/data/color_profiles/sRGB2014.icc.LICENSE #5ed7fe3efa59b84b47fa22f5c67c9e9934ab9f07961a0d795812282347b88196"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "fpdf2-2.8.7.dist-info/licenses/LICENSE #e4cbb53080116f800a61786b0bb1e5d7e0fd99b632cc96d53b744f7d324e3df8"
+        }
+      ],
+      "version": "2.8.7",
+      "purl": "pkg:pypi/fpdf2@2.8.7",
+      "licenses": [
+        {
+          "expression": "LGPL-3.0-only"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fpdf/data/color_profiles/sRGB2014.icc",
+      "name": "fpdf/data/color_profiles/sRGB2014.icc",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fpdf2@2.8.7"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/openpyxl@3.1.5",
+      "name": "openpyxl",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "direct"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: bdist_wheel (0.43.0)\nRoot-Is-Purelib: true\nTag: py2-none-any\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:requires",
+          "value": "et-xmlfile"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "openpyxl-3.1.5.dist-info/LICENCE.rst #f8c13d10da2cc8481651b64200469f3317018fe52dfee7aca5eaeb8ebf3d6c54"
+        }
+      ],
+      "version": "3.1.5",
+      "purl": "pkg:pypi/openpyxl@3.1.5",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pillow@12.3.0",
+      "name": "pillow",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (82.0.1)\nRoot-Is-Purelib: false\nTag: cp312-cp312-win_amd64"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "pillow-12.3.0.dist-info/licenses/LICENSE #964dc1555c494ccd38f0789f6fd9e38cb46024ce4c5cba676c18b0b928e2e4ae"
+        }
+      ],
+      "version": "12.3.0",
+      "purl": "pkg:pypi/pillow@12.3.0",
+      "licenses": [
+        {
+          "expression": "MIT-CMU"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_avif.cp312-win_amd64.pyd",
+      "name": "PIL/_avif.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6731dce52baab0b96b0eeb3c664844b5b42c2168ea8668af2430e2fbdd2dfbd8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imaging.cp312-win_amd64.pyd",
+      "name": "PIL/_imaging.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8c519ec72bf75b2945b4fc4afa854af2fca8b970a403134f9ddda3e164d85e9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imagingcms.cp312-win_amd64.pyd",
+      "name": "PIL/_imagingcms.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c89c633ae1bf3f26a327d14ff688db66628e19c9866ab925479f27dcb60a2d6f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imagingft.cp312-win_amd64.pyd",
+      "name": "PIL/_imagingft.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "77c6d37de41733df40fb36d9af47644989ac17da036515e759303969edb22c48"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imagingmath.cp312-win_amd64.pyd",
+      "name": "PIL/_imagingmath.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "82ac45c41a008854d05f67deda298b65a7bed850d0d79a3af861ed583f6e7d62"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imagingmorph.cp312-win_amd64.pyd",
+      "name": "PIL/_imagingmorph.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b8523bbce8b322b4b931863c61b8107156b3f23fe1bbbfe0bc3fa318ea662fb0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_imagingtk.cp312-win_amd64.pyd",
+      "name": "PIL/_imagingtk.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "690cc1cae4a2dc8594a342b9241e691dcc89d81dad4cddcefdf285275365a2b1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:PIL/_webp.cp312-win_amd64.pyd",
+      "name": "PIL/_webp.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/pillow@12.3.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9823cebb84f425af3ac1e7437259bc176e7ad7e25d7fa829b0e1a3e55c11be70"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/lxml@6.2.1",
+      "name": "lxml",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (84.2.1)\nRoot-Is-Purelib: false\nTag: cp312-cp312-win_amd64"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "lxml-6.2.1.dist-info/licenses/LICENSE.txt #4fca82098ab206401848c7cff1c75755cc90af3fd42cee9099ac2186c73d0f85"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "lxml-6.2.1.dist-info/licenses/LICENSES.txt #21fbcef7b251cf9b29a52cbe1c7265782b9e890bd09565e71904bb65ae78e711"
+        }
+      ],
+      "version": "6.2.1",
+      "purl": "pkg:pypi/lxml@6.2.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lxml:iconv",
+      "name": "iconv",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "LICENSES.txt binary wheels"
+        },
+        {
+          "name": "pdf:review",
+          "value": "confirm linkage and exact terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LGPL-2.1-only"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lxml:zlib",
+      "name": "zlib",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "LICENSES.txt binary wheels"
+        },
+        {
+          "name": "pdf:review",
+          "value": "confirm linkage and exact terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lxml:libxml2",
+      "name": "libxml2",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "LICENSES.txt binary wheels"
+        },
+        {
+          "name": "pdf:review",
+          "value": "confirm linkage and exact terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lxml:libxslt",
+      "name": "libxslt",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "LICENSES.txt binary wheels"
+        },
+        {
+          "name": "pdf:review",
+          "value": "confirm linkage and exact terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lxml:libexslt",
+      "name": "libexslt",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        },
+        {
+          "name": "pdf:evidence",
+          "value": "LICENSES.txt binary wheels"
+        },
+        {
+          "name": "pdf:review",
+          "value": "confirm linkage and exact terms"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/_elementpath.cp312-win_amd64.pyd",
+      "name": "lxml/_elementpath.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "838a60c8e699b3a8b2b3ea78617a117df323926893622bd2a4725da2a26f585f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/builder.cp312-win_amd64.pyd",
+      "name": "lxml/builder.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1abcf30cd5da0c69b1528e5bd940f573bb446e04ac780ec2ef21ebcb3f958110"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/etree.cp312-win_amd64.pyd",
+      "name": "lxml/etree.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f56767fbe4a7325a7675d460eabe76b47bda000ff5aecfbcf4fa1ca329bc59db"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/html/_difflib.cp312-win_amd64.pyd",
+      "name": "lxml/html/_difflib.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a33d53a6bacb64adc106825143bda49cda89e907a6ff8f83658ece5f4caf0f40"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/html/diff.cp312-win_amd64.pyd",
+      "name": "lxml/html/diff.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8aef6051a1a3051835786fda63980e1400a7934afe4cff3bae77803c5005a6aa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/objectify.cp312-win_amd64.pyd",
+      "name": "lxml/objectify.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea8c352dee372ee047cd05779702d1039d188f64c22570bf81fd0f6b4c94f943"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:lxml/sax.cp312-win_amd64.pyd",
+      "name": "lxml/sax.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/lxml@6.2.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "835f417190df266864fc9fc2264fe7f07a102a8c85a6a08f9fe90277c7dfa5ac"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/packaging@26.4",
+      "name": "packaging",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: flit 4.2.0\nRoot-Is-Purelib: true\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "packaging-26.4.dist-info/licenses/LICENSE #e4dce5f35b25e78e3cfce568d20f4125821bfd61bce2d008f28656c4b576bd35"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "packaging-26.4.dist-info/licenses/LICENSE.APACHE #0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "packaging-26.4.dist-info/licenses/LICENSE.BSD #afceb0fbc62baddb3de56e9d74074536f84847d493ff0ce736adafcd497c0f46"
+        }
+      ],
+      "version": "26.4",
+      "purl": "pkg:pypi/packaging@26.4",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-2-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/defusedxml@0.7.1",
+      "name": "defusedxml",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: bdist_wheel (0.34.2)\nRoot-Is-Purelib: true\nTag: py2-none-any\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "defusedxml-0.7.1.dist-info/LICENSE #dfc6387246af0546652ded03f54a26149853f008696cb6115855dc9a2b365a11"
+        }
+      ],
+      "version": "0.7.1",
+      "purl": "pkg:pypi/defusedxml@0.7.1",
+      "licenses": [
+        {
+          "expression": "PSF-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/fonttools@4.69.1",
+      "name": "fonttools",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (84.2.1)\nRoot-Is-Purelib: false\nTag: cp312-cp312-win_amd64"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "fonttools-4.69.1.dist-info/licenses/LICENSE #bcf9c4f3815a8ef8945325d6900169c034994e6f4a3c4ff11455cbcee43ff23f"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "fonttools-4.69.1.dist-info/licenses/LICENSE.external #b725ecfdd74b0ff5164e6c8a34693904c02cbc797006c2cf5dd93efd70910ccf"
+        }
+      ],
+      "version": "4.69.1",
+      "purl": "pkg:pypi/fonttools@4.69.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/cu2qu/cu2qu.cp312-win_amd64.pyd",
+      "name": "fontTools/cu2qu/cu2qu.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e6fdc165a9c72435a2b85036fcf1b87034e493199a36ba382a8315c9bd16f9a7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/feaLib/lexer.cp312-win_amd64.pyd",
+      "name": "fontTools/feaLib/lexer.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6a9c7e2eaaa4302e2b76ea8f565aa20e2b8e98eecdb058a7ae2965e21eb1d224"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/misc/bezierTools.cp312-win_amd64.pyd",
+      "name": "fontTools/misc/bezierTools.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "badc3fd7fa20f581e7b8be65355d09aed95022463e778e4e58cead660ff567fa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/pens/momentsPen.cp312-win_amd64.pyd",
+      "name": "fontTools/pens/momentsPen.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c33e3daa7b2125256f1d44ab29b88c606b8b398503d1e3bbc8792a3b8fba07e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/qu2cu/qu2cu.cp312-win_amd64.pyd",
+      "name": "fontTools/qu2cu/qu2cu.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bd5d4f91ee1edc72b12b94de6cc29b489fa0543430e17256c86379668ce78c81"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/varLib/avar/_mapping.cp312-win_amd64.pyd",
+      "name": "fontTools/varLib/avar/_mapping.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c3282b0ec0c394cd70af7ce37ee4477640a3676b43086b420a8e618e35435eb0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:fontTools/varLib/iup.cp312-win_amd64.pyd",
+      "name": "fontTools/varLib/iup.cp312-win_amd64.pyd",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:pypi/fonttools@4.69.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "193ec336bdc248414b0752eda5e1c90d9c65f3e1e5ad4d34307e552596ab078b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/et-xmlfile@2.0.0",
+      "name": "et-xmlfile",
+      "properties": [
+        {
+          "name": "pdf:role",
+          "value": "transitive"
+        },
+        {
+          "name": "pdf:location",
+          "value": "venv"
+        },
+        {
+          "name": "pdf:wheel",
+          "value": "Wheel-Version: 1.0\nGenerator: setuptools (72.2.0)\nRoot-Is-Purelib: true\nTag: py3-none-any"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "et_xmlfile-2.0.0.dist-info/LICENCE.python #94857267aaf6e54aea6a1b651dafd22fbd0e43f72cff9d9a8eeb7ef10d3d2732"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "et_xmlfile-2.0.0.dist-info/LICENCE.rst #f8c13d10da2cc8481651b64200469f3317018fe52dfee7aca5eaeb8ebf3d6c54"
+        }
+      ],
+      "version": "2.0.0",
+      "purl": "pkg:pypi/et-xmlfile@2.0.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "font:client/src/features/pdf/local/NotoSans-Regular.ttf",
+      "name": "client/src/features/pdf/local/NotoSans-Regular.ttf",
+      "properties": [
+        {
+          "name": "pdf:parent",
+          "value": "pkg:npm/%40embedpdf/fonts-latin@1.0.0"
+        },
+        {
+          "name": "pdf:copyright",
+          "value": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        },
+        {
+          "name": "pdf:family",
+          "value": "Noto Sans"
+        },
+        {
+          "name": "pdf:licenseText",
+          "value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:licenseURL",
+          "value": "https://openfontlicense.org"
+        },
+        {
+          "name": "pdf:fsType",
+          "value": "0"
+        },
+        {
+          "name": "pdf:notice",
+          "value": "name ID 0 #9ffe0ce6c174dfb1066b835d6b55de83a6f371653bb1984e7a0bf6b86fec8112"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe8c022f48d8dd29f17b744d16f9346f4357e16f7d4f7be58b000ae7c291b614"
+        }
+      ]
+    }
+  ]
+}

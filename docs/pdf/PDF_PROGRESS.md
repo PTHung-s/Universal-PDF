@@ -1,0 +1,33 @@
+# PDF Studio progress
+
+Universal-PDF is an independent snapshot of the PDF module through `50979b4` with a personal local server. Host integration and its original verification are recorded separately. No production deployment or production database migration was performed. The [implementation plan](PDF_IMPLEMENTATION_PLAN.md) describes the intended phases. The [matrix](PDF_CAPABILITY_MATRIX.md) inventories source coverage and differences from the three reference projects.
+
+| Status | Current evidence and remaining limits |
+| --- | --- |
+| Implemented and verified | Local transformation, conversion and batch functions tested with Node. Python engine, reading, formats, PDFBox, private revisions, transient preparation, version conflicts and API authorization tested on synthetic data. Local OCR and layout tests passed separately with pinned assets. Static exports verified in both locales. See [tests](PDF_TEST_REPORT.md) and [benchmark](PDF_BENCHMARKS.md). |
+| Implemented but unverified | Interactive browser session, safe outline picker, touch navigation, encrypted draft recovery, visual comparison and live loopback model responses. PostgreSQL migration and multi-instance expiry behavior need staging checks. |
+| Partially implemented | AI suggestions use a restricted operation set with preview. Snapshots unify document bytes but the activity logs differ. Office and e-book exports have fidelity limits. OCR works per page or region with limited language validation. Resource limits do not isolate the host. |
+| Blocked | Browser tester model unavailable (403). Commercial distribution pending [license review](LICENSE_AUDIT.md). Live assistant verification needs an operator-approved running model. OpenDataLoader and Docling adapters await dependency review. |
+| Not started | Full Office import, certificate trust validation, distributed durable job queue, real-time coediting, complete PDF/A remediation and full competitor parity. See the [matrix](PDF_CAPABILITY_MATRIX.md) for additional gaps. |
+
+Use [deployment](PDF_DEPLOYMENT.md) for isolated development and [security](PDF_SECURITY.md) before running native tools on untrusted documents. Do not treat a passing build as approval to publish a production bundle.
+
+## Additional workflows
+
+- Implemented and verified in focused tests — [review](REVIEW.md), [measurements](MEASURE.md), [form exchange](FORM_EXCHANGE.md), EPUB text import, offline image HTML, poster tiles and manual removal of structurally empty pages.
+- Partially implemented — selected-page lexical retrieval and revision-scoped reuse. See [context limits](PDF_AGENT_TOOLS.md). Task-wide quality routing and durable indexing remain open.
+- Implemented but unverified in a live browser — command palette, keyboard focus and new file pickers. Unit tests exercise command selection and page/bookmark matching.
+
+## Evidence by brief section
+
+| Sections | Evidence | Remaining work |
+| --- | --- | --- |
+| 1–2 Objectives and integration | [Architecture](PDF_ARCHITECTURE.md), [production build](PDF_TEST_REPORT.md) | Verify the two locale routes with the surrounding app in a browser. The original host dashboard is outside this repository. |
+| 3–4 Technology and licensing | [Engine](ENGINE.md), [PDFBox](PDFBOX.md), [OCR](INTELLIGENCE.md), [audit](LICENSE_AUDIT.md) | Review redistribution terms and excluded models before release. |
+| 5 Architecture | [Storage](STORAGE.md), [API](PDF_API.md) | Durable queue, strong sandbox and cross-instance coordination. |
+| 6–7 Viewer and editor | [Matrix](PDF_CAPABILITY_MATRIX.md), [form editing](FORM_EDIT.md), [image placements](OBJECT_EDIT.md), [structure](STRUCTURE_EDIT.md), [exports](FORMATS.md) | Check actual interactions and conversion fidelity. DOCX input preserves body text only. Removal of image placements leaves resources intact. |
+| 8–9 Agent and document model | [Tool matrix](PDF_CAPABILITY_MATRIX.md#tool-coverage-against-8), [contracts](CONTRACTS.md), [reading](READING.md) | The 59 requested names span worker operations, preparation, optional OCR and document history. The assistant has a narrower allowlist. Layout and image placement IDs differ. |
+| 10–12 Collaboration, context and routing | [Assistant](ASSISTANT.md), [review protocol](PDF_AGENT_TOOLS.md), [API tests](../../tests/test_pdf_workspace.py) | Verify live inference, mixed scan routing and token use. Current fallback requires a textless page. |
+| 13–15 Performance, scaling and security | [Measurements](PDF_BENCHMARKS.md), [controls](PDF_SECURITY.md), [inspection](INSPECTION.md) | Measure actual viewer latency and load. Structural audits cannot certify safety. |
+| 16–17 UX and state | [History commands](PDF_API.md#saved-history-commands), [viewer](../../client/src/features/pdf/viewer.tsx) | Verify draft recovery, mobile navigation, before/after review and saved history controls in browser. |
+| 18–21 Validation and delivery | [Results](PDF_TEST_REPORT.md), [plan](PDF_IMPLEMENTATION_PLAN.md), [deployment](PDF_DEPLOYMENT.md), [competitor coverage](COMPETITORS.md) | Open checks above prevent production sign-off and a claim of feature parity. |

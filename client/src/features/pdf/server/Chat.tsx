@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { Eye, Send, Sparkles } from 'lucide-react'
+import { action, input, primary } from './ToolForm'
+import { pageList, title, type Command, type Translate } from './schema'
+
+type Proposal = Command & { label: string }
+export type Answer = { answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr'>; proposals: Proposal[] }
+type Exchange = Answer & { question: string; version: number }
+
+export function Chat({ t, version, pageCount, goTo, ask, review }: {
+  t: Translate; version: number; pageCount: number; goTo: (page: number) => void
+  ask: (question: string, pages: number[], selection: boolean, receive: (answer: Answer) => void) => Promise<boolean | undefined>
+  review: (commands: Command[], label: string, dismissed?: () => void) => void
+}) {
+  const [messages, setMessages] = useState<Exchange[]>([])
+  const [query, setQuery] = useState('')
+  const [scope, setScope] = useState('1')
+  const [selected, setSelected] = useState(false)
+  const [error, setError] = useState('')
+  function dismiss(at: number, items: Proposal[]) {
+    setMessages(rows => rows.map((row, index) => index !== at ? row : {
+      ...row, proposals: row.proposals.filter(p => !items.includes(p)),
+    }))
+  }
+  return <div className="space-y-4">
+    <form className="space-y-3" onSubmit={async event => {
+      event.preventDefault()
+      const question = query.trim()
+      if (!question) return
+      const invalid = t(`Choose up to 12 pages from 1 to ${pageCount}.`, `Chọn tối đa 12 trang từ 1 đến ${pageCount}.`)
+      setError('')
+      let pages: number[]
+      try { pages = pageList(scope, pageCount, invalid) } catch { return setError(invalid) }
+      if (!pages.length || pages.length > 12) return setError(invalid)
+      if (await ask(question, pages, selected, answer => {
+        setMessages(rows => [{ ...answer, question, version }, ...rows])
+      })) setQuery('')
+    }}>
+      <label className="block font-medium">{t('Pages for AI', 'Trang gửi cho AI')} <span className="text-xs font-normal text-muted-foreground">· {t('up to 12', 'tối đa 12')}</span>
+        <input className={input} value={scope} required placeholder="1, 3-5" maxLength={100} onChange={e => setScope(e.target.value)} />
+      </label>
+      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={selected} onChange={e => setSelected(e.target.checked)} />{t('Include selected text', 'Kèm văn bản đã chọn')}</label>
+      <textarea aria-label={t('Question', 'Câu hỏi')} rows={3} className={input} maxLength={2000} required value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Summarize, explain or suggest edits…', 'Tóm tắt, giải thích hoặc đề xuất chỉnh sửa…')} />
+      <p className="text-xs text-muted-foreground">{t('Your question and chosen content go to the configured AI provider. Review answers and edits before using them.', 'Câu hỏi và nội dung bạn chọn sẽ được gửi đến nhà cung cấp AI. Hãy kiểm tra câu trả lời và các chỉnh sửa.')}</p>
+      {error && <p className="text-destructive" role="alert">{error}</p>}
+      <button disabled={!query.trim()} type="submit" className={`${primary} w-full`}><Send size={14} />{t('Ask about PDF', 'Hỏi về PDF')}</button>
+    </form>
+    <div aria-live="polite" className="divide-y divide-border">
+      {messages.map((row, index) => <article key={messages.length - index} className="space-y-3 py-4">
+        <div className="rounded-lg bg-muted px-3 py-2"><small>v{row.version}</small> · {row.question}</div>
+        <p className="whitespace-pre-wrap"><Sparkles size={15} className="mr-2 inline text-primary" />{row.answer}</p>
+        {row.version === version ? <>
+          <div className="flex flex-wrap gap-1">{row.citations.map(page => <button className={`${action} bg-accent text-primary`} key={page} onClick={() => goTo(page)}>{t('Page', 'Trang')} {page}{row.sources?.[page] === 'ocr' && ' · OCR'}</button>)}</div>
+          {row.proposals.map((proposal, i) => {
+            const reject = () => dismiss(index, [proposal])
+            return <div key={i} className="rounded-lg border border-border p-3">
+              <p className="font-medium">{proposal.label}</p>
+              <details className="my-2 text-xs text-muted-foreground">
+                <summary className="cursor-pointer">{title(proposal.operation)}</summary>
+                <pre className="whitespace-pre-wrap">{JSON.stringify(proposal.params, null, 2)}</pre>
+              </details>
+              <button className={`${action} text-primary`} onClick={() => review([proposal], proposal.label, reject)}><Eye size={14} />{t('Preview', 'Xem trước')}</button>
+              <button className={action} onClick={reject}>{t('Reject', 'Từ chối')}</button>
+            </div>
+          })}
+          {row.proposals.length > 1 && <div className="flex gap-1">
+            <button className={primary} onClick={() => review(row.proposals, t('AI edits', 'Chỉnh sửa AI'), () => dismiss(index, row.proposals))}>{t('Preview all', 'Xem tất cả')} ({row.proposals.length})</button>
+            <button className={action} onClick={() => dismiss(index, row.proposals)}>{t('Reject all', 'Từ chối tất cả')}</button>
+          </div>}
+        </> : <small className="text-muted-foreground">{t('Earlier version. Ask again for updated references and edits.', 'Phiên bản cũ. Hỏi lại để cập nhật trích dẫn và chỉnh sửa.')}</small>}
+      </article>)}
+    </div>
+    {messages.length > 0 && <button className={action} onClick={() => setMessages([])}>{t('Clear conversation', 'Xóa hội thoại')}</button>}
+  </div>
+}

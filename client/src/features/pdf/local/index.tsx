@@ -1,0 +1,571 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { tools, type Tool, type Job, type Result, type Info } from './model'
+
+export type LocalToolsProps = {
+  lang: 'vi' | 'en'
+  snapshot: () => Promise<Uint8Array>
+  apply: (bytes: Uint8Array, label: string) => void
+  name: string
+}
+
+export function LocalTools(props: LocalToolsProps) {
+  return <Panel key={props.name} {...props} />
+}
+
+function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
+  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en)
+  const [op, setOp] = useState<Tool>('merge')
+  const [info, setInfo] = useState<Info>()
+  const [order, setOrder] = useState<number[]>([])
+  const [range, setRange] = useState('')
+  const [byBookmarks, setByBookmarks] = useState(false)
+  const [fieldIndex, setFieldIndex] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const worker = useRef<Worker | null>(null)
+  useEffect(
+    () => () => {
+      worker.current?.terminate()
+      worker.current = null
+    },
+    [],
+  )
+  const label = tools[op][lang === 'vi' ? 1 : 0]
+  const needsInfo = ['metadata', 'fill', 'order', 'removeBlank'].includes(op)
+  const field = info?.fields[fieldIndex]
+  const errors: Record<string, string> = {
+    overlap: t(
+      'Overlap must be smaller than the printable width and height.',
+      'Phần chồng mép phải nhỏ hơn chiều rộng và chiều cao vùng in.',
+    ),
+    blank: t('Select only blank pages to remove.', 'Chỉ chọn trang trắng cần xóa.'),
+    range: t(
+      'Check page numbers and ranges. Use every page once for reorder.',
+      'Kiểm tra số trang và phạm vi. Khi sắp xếp, dùng mỗi trang một lần.',
+    ),
+    bookmarks: t(
+      'No internal bookmarks point past the first page. Try page ranges.',
+      'Không có dấu trang nội bộ nào trỏ đến trang sau trang đầu. Hãy thử tách theo khoảng trang.',
+    ),
+    empty: t('Keep at least one page.', 'Giữ lại ít nhất một trang.'),
+    signature: t('Signature fields detected. Editing blocked.', 'Có trường chữ ký. Đã chặn chỉnh sửa.'),
+    form: t(
+      'Check form support and permissions. Flatten standard forms before copying pages.',
+      'Kiểm tra biểu mẫu và quyền. Làm phẳng biểu mẫu chuẩn trước khi sao chép trang.',
+    ),
+    match: t('Replacement and selection counts must match.', 'Số trang thay thế phải bằng số trang đã chọn.'),
+    bounds: t(
+      'Content exceeds the page. Reduce size or change position.',
+      'Nội dung vượt trang. Giảm kích thước hoặc đổi vị trí.',
+    ),
+    glyph: t('Unsupported characters in Noto Sans.', 'Noto Sans không hỗ trợ ký tự này.'),
+    annotations: t(
+      'Page contains annotations or links that cannot be repositioned safely.',
+      'Trang có chú thích hoặc liên kết không thể di chuyển an toàn.',
+    ),
+    limit: t('Too large. Process smaller groups.', 'Quá lớn. Hãy xử lý từng nhóm nhỏ.'),
+    url: t('Enter an HTTP or HTTPS URL.', 'Nhập URL HTTP hoặc HTTPS.'),
+    worker: t('Cannot start local worker.', 'Không thể khởi động trình xử lý cục bộ.'),
+    font: t('Could not load Noto Sans.', 'Không tải được Noto Sans.'),
+  }
+  function cancel() {
+    worker.current?.terminate()
+    worker.current = null
+    setBusy(false)
+  }
+  async function run(action: Job['op'], data = new FormData()) {
+    if (worker.current) return
+    setBusy(true)
+    setMessage('')
+    const fail = (code: string) => {
+      cancel()
+      setMessage(
+        Object.hasOwn(errors, code)
+          ? errors[code]
+          : t(
+              'Check inputs and use a valid, unlocked PDF.',
+              'Kiểm tra dữ liệu và dùng PDF hợp lệ, đã mở khóa.',
+            ),
+      )
+    }
+    let w: Worker
+    try {
+      w = new Worker(new URL('./local.worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      fail('worker')
+      return
+    }
+    worker.current = w
+    w.onerror = () => {
+      if (worker.current === w) fail('worker')
+    }
+    w.onmessage = ({ data: result }: MessageEvent<Result>) => {
+      if (worker.current !== w) return
+      if ('error' in result) return fail(result.error)
+      cancel()
+      if ('info' in result) {
+        setInfo(result.info)
+        setFieldIndex(0)
+        const list = Array.from({ length: result.info.count }, (_, i) => i + 1)
+        setOrder(list)
+        setRange(list.join(','))
+        return
+      }
+      try {
+        if (result.download) {
+          const link = document.createElement('a')
+          link.href = URL.createObjectURL(
+            new Blob([new Uint8Array(result.bytes)], { type: `application/${result.download}` }),
+          )
+          link.download = `${name.replace(/\.pdf$/i, '')}-${op}.${result.download}`
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+          setMessage(t('Download started.', 'Đã bắt đầu tải xuống.'))
+        } else {
+          apply(result.bytes, label)
+          setInfo(undefined)
+          setMessage(t('Applied.', 'Đã áp dụng.'))
+        }
+      } catch {
+        fail('output')
+      }
+    }
+    try {
+      const bytes = new Uint8Array(await snapshot())
+      if (worker.current !== w) return
+      const args: Record<string, string> = {},
+        files: File[] = []
+      data.forEach((value, k) => {
+        if (typeof value === 'string') args[k] = value
+        else if (value.size) files.push(value)
+      })
+      w.postMessage({ op: action, bytes, args, files } satisfies Job, [bytes.buffer])
+    } catch {
+      if (worker.current === w) fail('input')
+    }
+  }
+  const input =
+    'mt-1 block w-full min-w-0 rounded-md border border-current/20 bg-background px-2 py-1.5 text-sm text-foreground'
+  const button = 'rounded-md border border-current/20 px-2 py-1.5 hover:bg-current/5 disabled:opacity-50'
+  const pair = 'grid grid-cols-2 gap-2'
+  function num(k: string, title: string, value: number, min = 0, max = 14400) {
+    return (
+      <label>
+        {title}
+        <input
+          className={input}
+          type="number"
+          name={k}
+          step="any"
+          min={min}
+          max={max}
+          required
+          defaultValue={value}
+        />
+      </label>
+    )
+  }
+  function move(from: number, to: number) {
+    if (busy || !Number.isInteger(from) || from < 0 || from >= order.length || to < 0 || to >= order.length)
+      return
+    const next = order.slice()
+    next.splice(to, 0, ...next.splice(from, 1))
+    setOrder(next)
+    setRange(next.join(','))
+    setMessage(
+      t(
+        `Page ${next[to]} moved to position ${to + 1} of ${next.length}.`,
+        `Đã chuyển trang ${next[to]} đến vị trí ${to + 1} trên ${next.length}.`,
+      ),
+    )
+  }
+  const drawing = ['text', 'watermark', 'header', 'footer', 'numbers', 'link', 'image', 'shape'].includes(op)
+  const paper = ['resize', 'blank', 'nup', 'booklet', 'poster'].includes(op)
+  const landscape = op === 'booklet' || op === 'nup'
+  return (
+    <section className="w-full min-w-0 max-w-[340px] space-y-3 p-3 text-xs break-words" aria-busy={busy}>
+      <label className="block font-medium">
+        {t('Local PDF tools', 'Công cụ PDF cục bộ')}
+        <select
+          className={input}
+          disabled={busy}
+          value={op}
+          onChange={(e) => {
+            const next = e.target.value as Tool
+            setOp(next)
+            setMessage('')
+            setInfo(undefined)
+            if (['metadata', 'fill', 'order', 'removeBlank'].includes(next)) void run('inspect')
+          }}
+        >
+          {Object.entries(tools).map(([k, [en, vi]]) => (
+            <option key={k} value={k}>
+              {t(en, vi)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {needsInfo && !info && !busy && (
+        <button type="button" className={button} onClick={() => run('inspect')}>
+          {t('Read document', 'Đọc tài liệu')}
+        </button>
+      )}
+      {(!needsInfo || info) && (
+        <form
+          key={op}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            if (op === 'removeBlank') data.set('range', data.getAll('range').join(','))
+            void run(op, data)
+          }}
+        >
+          <fieldset disabled={busy} className="grid min-w-0 gap-3">
+            {op === 'removeBlank' && info && (
+              <fieldset>
+                <legend>
+                  {t(
+                    'Select empty pages to delete. Pages with content streams or annotations are excluded, even if they look blank.',
+                    'Chọn trang trắng cần xóa. Bỏ qua trang có luồng nội dung hoặc chú thích, kể cả khi trông giống trang trắng.',
+                  )}
+                </legend>
+                {info.blankPages.length ? (
+                  <div className="grid grid-cols-3 gap-2 overflow-auto max-h-48 py-2">
+                    {info.blankPages.map((n) => (
+                      <label key={n}>
+                        <input type="checkbox" name="range" value={n} /> {t('Page', 'Trang')} {n}
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <p>{t('No empty pages found.', 'Không tìm thấy trang trắng.')}</p>
+                )}
+              </fieldset>
+            )}
+            {op === 'order' && (
+              <>
+                <div className="flex items-center justify-between">
+                  {t('Drag pages or use arrow keys', 'Kéo trang hoặc dùng phím mũi tên')}
+                  <button
+                    type="button"
+                    className={button}
+                    onClick={() => {
+                      const next = order.slice().reverse()
+                      setOrder(next)
+                      setRange(next.join(','))
+                    }}
+                  >
+                    {t('Reverse', 'Đảo')}
+                  </button>
+                </div>
+                {order.length <= 500 && (
+                  <div className="grid max-h-44 grid-cols-5 gap-1 overflow-auto p-1">
+                    {order.map((id, i) => (
+                      <button
+                        type="button"
+                        key={id}
+                        draggable={!busy}
+                        aria-label={t(
+                          `Page ${id}, position ${i + 1} of ${order.length}`,
+                          `Trang ${id}, vị trí ${i + 1} trên ${order.length}`,
+                        )}
+                        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+                        className={button}
+                        onDragStart={(e) => e.dataTransfer.setData('application/x-pdf-index', String(i))}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault()
+                          const s = e.dataTransfer.getData('application/x-pdf-index')
+                          if (s) move(+s, i)
+                        }}
+                        onKeyDown={(e) => {
+                          const d: Record<string, number> = {
+                            ArrowLeft: -1,
+                            ArrowRight: 1,
+                            ArrowUp: -5,
+                            ArrowDown: 5,
+                          }
+                          if (d[e.key]) {
+                            e.preventDefault()
+                            move(i, i + d[e.key])
+                          }
+                        }}
+                      >
+                        {id}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <label>
+                  {t('Final page order', 'Thứ tự trang cuối')}
+                  <textarea
+                    className={input}
+                    required
+                    name="range"
+                    value={range}
+                    onChange={(e) => setRange(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
+            {op === 'split' && (
+              <label>
+                {t('Split by', 'Tách theo')}
+                <select
+                  className={input}
+                  name="mode"
+                  value={byBookmarks ? 'bookmarks' : 'ranges'}
+                  onChange={(e) => {
+                    setByBookmarks(e.target.value === 'bookmarks')
+                    setMessage('')
+                  }}
+                >
+                  <option value="ranges">{t('Pages or ranges', 'Trang hoặc khoảng trang')}</option>
+                  <option value="bookmarks">{t('Bookmarks', 'Dấu trang')}</option>
+                </select>
+                {byBookmarks && (
+                  <span className="opacity-75">
+                    {t(
+                      'Each internal bookmark starts a new file, including nested bookmarks. Pages before the first bookmark form a separate file.',
+                      'Mỗi trang có dấu trang nội bộ, kể cả dấu trang con, sẽ bắt đầu một tệp mới. Các trang trước dấu trang đầu tiên tạo thành một tệp riêng.',
+                    )}
+                  </span>
+                )}
+              </label>
+            )}
+            {!(op === 'split' && byBookmarks) &&
+              !['metadata', 'flatten', 'fill', 'merge', 'blank', 'order', 'removeBlank'].includes(op) && (
+                <label>
+                  {t('Pages', 'Trang')}
+                  <input
+                    className={input}
+                    name="range"
+                    required={['delete', 'replace'].includes(op)}
+                    placeholder={op === 'split' ? '1-3;4,6;7-5' : '1-3,8,6-4'}
+                  />
+                  <span className="opacity-75">
+                    {op === 'split'
+                      ? t(
+                          'Separate files with ; or leave empty for one file per page.',
+                          'Ngăn cách tệp bằng ; hoặc để trống để tách từng trang.',
+                        )
+                      : t(
+                          'Use all, odd, even or ranges. Optional blank = all.',
+                          'Dùng all, odd, even hoặc khoảng trang. Nếu được để trống sẽ chọn tất cả.',
+                        )}
+                  </span>
+                </label>
+              )}
+            {['merge', 'replace', 'image'].includes(op) && (
+              <label>
+                {op === 'image' ? 'PNG / JPEG' : 'PDF'}
+                <input
+                  className={input}
+                  name="files"
+                  type="file"
+                  required
+                  multiple={op !== 'image'}
+                  accept={op === 'image' ? 'image/png,image/jpeg' : 'application/pdf,.pdf'}
+                />
+              </label>
+            )}
+            {['merge', 'replace'].includes(op) && (
+              <label>
+                {t('Pages from each file', 'Trang từ mỗi tệp')}
+                <input className={input} name="source" placeholder="all" />
+              </label>
+            )}
+            {['merge', 'blank'].includes(op) && (
+              <label>
+                {t('After page (0 = first)', 'Sau trang (0 = đầu)')}
+                <input
+                  type="number"
+                  min="0"
+                  className={input}
+                  name="after"
+                  placeholder={t('Append', 'Cuối tài liệu')}
+                />
+              </label>
+            )}
+            {op === 'rotate' && (
+              <select className={input} name="angle" aria-label={label}>
+                {[90, 180, 270].map((n) => (
+                  <option key={n} value={n}>
+                    {n}° ↻
+                  </option>
+                ))}
+              </select>
+            )}
+            {op === 'nup' && (
+              <select className={input} name="n" aria-label={label}>
+                {[2, 4, 6, 9, 16].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            )}
+            {op === 'crop' && (
+              <div className={pair}>
+                {num('left', t('Left', 'Trái'), 12)}
+                {num('right', t('Right', 'Phải'), 12)}
+                {num('top', t('Top', 'Trên'), 12)}
+                {num('bottom', t('Bottom', 'Dưới'), 12)}
+              </div>
+            )}
+            {paper && (
+              <div className={pair}>
+                {num('w', t('Width (pt)', 'Rộng (pt)'), landscape ? 842 : 595, 10)}
+                {num('h', t('Height (pt)', 'Cao (pt)'), landscape ? 595 : 842, 10)}
+              </div>
+            )}
+            {op === 'poster' && (
+              <>
+                {num('overlap', t('Overlap (pt)', 'Chồng mép (pt)'), 18)}
+                <label>
+                  <input type="checkbox" name="marks" defaultChecked />{' '}
+                  {t('Crop marks (18 pt margins)', 'Dấu cắt (lề 18 pt)')}
+                </label>
+                <p>
+                  {t(
+                    'Print at actual size. Arrange sheets left to right, then top to bottom. Marks indicate the midpoint of each overlap. Maximum 500 sheets.',
+                    'In theo kích thước thực. Xếp các tờ từ trái sang phải, từ trên xuống dưới. Dấu cắt nằm giữa phần chồng mép. Tối đa 500 tờ.',
+                  )}
+                </p>
+              </>
+            )}
+            {op === 'metadata' &&
+              info &&
+              (['title', 'author', 'subject', 'keywords'] as const).map((k, i) => (
+                <label key={k}>
+                  {t(
+                    ['Title', 'Author', 'Subject', 'Keywords'][i],
+                    ['Tiêu đề', 'Tác giả', 'Chủ đề', 'Từ khóa'][i],
+                  )}
+                  <input className={input} name={k} defaultValue={info[k]} />
+                </label>
+              ))}
+            {op === 'fill' &&
+              (field ? (
+                <>
+                  <select
+                    className={input}
+                    aria-label={label}
+                    name="field"
+                    value={field.name}
+                    onChange={(e) => setFieldIndex(e.target.selectedIndex)}
+                  >
+                    {info?.fields.map((f) => (
+                      <option key={f.name}>{f.name}</option>
+                    ))}
+                  </select>
+                  <label key={field.name}>
+                    {t('Value', 'Giá trị')}
+                    {field.options ? (
+                      <select className={input} name="value" defaultValue={field.value}>
+                        {field.options.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <textarea className={input} name="value" defaultValue={field.value} />
+                    )}
+                  </label>
+                </>
+              ) : (
+                t('No supported fields.', 'Không có trường được hỗ trợ.')
+              ))}
+            {drawing && (
+              <>
+                {op === 'link' && (
+                  <label>
+                    URL
+                    <input type="url" name="url" className={input} placeholder="https://" required />
+                  </label>
+                )}
+                {op === 'shape' && (
+                  <select aria-label={label} name="shape" className={input}>
+                    <option value="rect">{t('Rectangle', 'Chữ nhật')}</option>
+                    <option value="ellipse">{t('Ellipse', 'Elip')}</option>
+                    <option value="line">{t('Line', 'Đường thẳng')}</option>
+                  </select>
+                )}
+                {!['image', 'shape'].includes(op) && (
+                  <label>
+                    {t('Text', 'Nội dung')} · {'{page} / {total}'}
+                    <input
+                      name="text"
+                      className={input}
+                      required
+                      maxLength={1000}
+                      defaultValue={op === 'numbers' ? '{page} / {total}' : ''}
+                    />
+                  </label>
+                )}
+                {['text', 'image', 'link', 'shape'].includes(op) && (
+                  <>
+                    <span>{t('Points from bottom left', 'Điểm từ góc dưới trái')}</span>
+                    <div className={pair}>
+                      {num('x', 'X', 36)}
+                      {num('y', 'Y', 36)}
+                    </div>
+                  </>
+                )}
+                <div className={pair}>
+                  {op === 'image' || op === 'shape'
+                    ? num('w', t('Width', 'Rộng'), 120, 1)
+                    : num('size', t('Font size', 'Cỡ chữ'), op === 'watermark' ? 36 : 12, 1, 500)}
+                  {op === 'shape' && num('h', t('Height', 'Cao'), 60, 1)}
+                  {num('opacity', t('Opacity %', 'Độ đậm %'), op === 'watermark' ? 22 : 100, 1, 100)}
+                  {op !== 'image' && (
+                    <label>
+                      {t('Color', 'Màu')}
+                      <input
+                        type="color"
+                        className="block h-9 w-full"
+                        name="color"
+                        defaultValue={op === 'link' ? '#323dd6' : '#202334'}
+                      />
+                    </label>
+                  )}
+                </div>
+              </>
+            )}
+            {['delete', 'removeBlank', 'poster', 'crop', 'resize', 'replace', 'shape'].includes(op) && (
+              <p>
+                {t(
+                  'Hidden or removed content may remain in the PDF. Do not use for redaction.',
+                  'Dữ liệu ẩn hoặc đã xóa có thể còn trong PDF. Không dùng để che dữ liệu mật.',
+                )}
+              </p>
+            )}
+            {['nup', 'booklet', 'poster', 'split', 'extract', 'merge', 'replace'].includes(op) && (
+              <p>
+                {t(
+                  'Copied pages may lose bookmarks, internal navigation and document-level data.',
+                  'Trang sao chép có thể mất dấu trang, liên kết nội bộ và dữ liệu cấp tài liệu.',
+                )}
+              </p>
+            )}
+            {op === 'flatten' && (
+              <p>{t('Fields will become non-editable.', 'Các trường sẽ không còn chỉnh sửa được.')}</p>
+            )}
+            <button
+              disabled={(op === 'fill' && !field) || (op === 'removeBlank' && !info?.blankPages.length)}
+              className="rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground disabled:opacity-50"
+              type="submit"
+            >
+              {op === 'removeBlank' ? t('Delete selected pages', 'Xóa trang đã chọn') : label}
+            </button>
+          </fieldset>
+        </form>
+      )}
+      {busy && (
+        <button type="button" className={button} onClick={cancel}>
+          {t('Processing… Cancel', 'Đang xử lý… Hủy')}
+        </button>
+      )}
+      <p role="status">{message}</p>
+    </section>
+  )
+}

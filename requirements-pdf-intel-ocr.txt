@@ -1,0 +1,11 @@
+# CPU inference only. Provision the verified weights separately as documented.
+onnxruntime==1.29.0
+flatbuffers==25.12.19
+packaging==26.3
+protobuf==7.36.0
+numpy==2.3.5
+lxml==6.1.3
+PyYAML==6.0.2
+Pillow==12.3.0
+pypdfium2==5.13.0
+pikepdf==10.19.0

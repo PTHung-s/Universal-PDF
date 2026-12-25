@@ -1,0 +1,7 @@
+# Optional FastAPI PDF workspace. Install alongside requirements.txt.
+pikepdf==10.19.0
+pypdf==6.16.2
+pypdfium2==5.13.0
+fpdf2==2.8.7
+openpyxl==3.1.5
+et_xmlfile==2.0.0

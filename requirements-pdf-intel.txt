@@ -1,0 +1,12 @@
+# Optional native layout adapter. Install alongside the platform PDF worker requirements.
+pdfplumber==0.11.10
+pdfminer.six==20260107
+charset-normalizer==3.5.1
+cryptography==50.0.0
+cffi==2.1.1
+pycparser==3.0
+Pillow==12.3.0
+pypdfium2==5.13.0
+pikepdf==10.19.0
+lxml==6.1.3
+packaging==26.3
