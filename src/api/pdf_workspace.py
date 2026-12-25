@@ -9,12 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from core.auth import get_current_active_user
 from core.pdf import MAX_BYTES, MAX_PAGES, assistant, history_tools, registry, runner, store
-from core.pdf.engine_models import Create
+from core.pdf.engine_models import Box, Create
 from core.ratelimit import limiter
 from db.models import User, get_db
 
@@ -84,9 +84,16 @@ class Question(BaseModel):
     model_config = ConfigDict(extra='forbid')
     expected_version: Version
     pages: list[Annotated[int, Field(ge=1, le=MAX_PAGES)]] = Field(min_length=1, max_length=12)
+    region: Box | None = None
     selection: str = Field(default='', max_length=3000)
     question: str = Field(min_length=1, max_length=2000)
     lang: Literal['vi', 'en'] = 'vi'
+
+    @model_validator(mode='after')
+    def check_region(self):
+        if self.region is not None and (len(self.pages) != 1 or self.selection):
+            raise ValueError('Region requires one page without extra selected text')
+        return self
 
 
 async def read_body(request: Request, limit: int) -> bytearray:
@@ -301,11 +308,15 @@ async def ask(doc_id: UUID, request: Request, body: Question, user: Owner, db: D
     if not limiter.allow(('pdf-ai', owner), 6, 60):
         raise HTTPException(429, 'assistant_rate_limit')
     pages = list(dict.fromkeys(body.pages))
-    context = await runner.evidence(request, owner, data, doc, meta['sha256'], pages, body.question, body.selection)
+    context = await runner.evidence(request, owner, data, doc, meta['sha256'], pages, body.question, body.selection, body.region)
     texts = {row['page']: row['text'] for row in context['pages']}
+    if body.region is not None and not any(texts.values()):
+        raise HTTPException(422, 'empty_region')
     bounds = {row['page']: row['boxes'] for row in context['pages']}
     allowed = {'pdf.highlight', 'pdf.add_annotation', 'pdf.rotate_pages', 'pdf.insert_text',
                'pdf.add_watermark', 'pdf.add_page_numbers', 'pdf.crop_pages', 'pdf.add_page'}
+    if body.region is not None:
+        allowed.intersection_update({'pdf.highlight'})
     if context['signed']:
         allowed.clear()
     schemas = {n: t.model.model_json_schema() for n, t in registry.tools().items() if n in allowed and t.mutating}

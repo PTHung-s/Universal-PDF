@@ -12,6 +12,16 @@ Universal-PDF is an independent snapshot of the PDF module through `50979b4` wit
 
 Use [deployment](PDF_DEPLOYMENT.md) for isolated development and [security](PDF_SECURITY.md) before running native tools on untrusted documents. Do not treat a passing build as approval to publish a production bundle.
 
+## Standalone additions
+
+| Area | Evidence and limits |
+| --- | --- |
+| File import and color filters | [Conversion tests](../../client/src/features/pdf/convert/convert.test.mjs) exercise RTF, PPTX and XLSX reflow, inversion and RGB replacement. Slide notes and hidden slides are skipped. XLSX reads stored cell values including hidden columns, skips hidden sheets and rows, and does not evaluate formulas. Filters affect raster exports. |
+| Page automation | [Automatic links and naming](../../client/src/features/pdf/local/automatic.test.mjs) use selectable text. [Page labels and initial view](../../client/src/features/pdf/local/catalog.test.mjs) write catalog settings whose display depends on reader support. |
+| Exchange | [Local attachments](../local-attachments.md) handles catalog entries. [XFDF](REVIEW.md) covers selected annotations. Validate interoperability with third-party viewers separately. |
+| AI and version history | [Region tests](../../tests/test_pdf_workspace.py) check that partially enclosed blocks, unrelated cached text and unrestricted edit schemas stay out of the model input. Geometry tests cover four rotations. [Report tests](../../client/src/features/pdf/server/comparison.test.mjs) cover one-page printable HTML output and escaped filenames. |
+| OCR | [Batch OCR](INTELLIGENCE.md) processes up to eight selected pages, skipping those with existing text. A scanned image on a page with a native footer still requires separate region recognition. |
+
 ## Additional workflows
 
 - Implemented and verified in focused tests — [review](REVIEW.md), [measurements](MEASURE.md), [form exchange](FORM_EXCHANGE.md), EPUB text import, offline image HTML, poster tiles and manual removal of structurally empty pages.

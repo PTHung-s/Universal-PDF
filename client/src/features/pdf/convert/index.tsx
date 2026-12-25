@@ -18,6 +18,10 @@ const field = 'mt-1 block w-full min-w-0 rounded-lg border border-current/20 bg-
 const primary = 'cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-wait'
 const hint = 'text-xs leading-5 opacity-75'
 const messages:Record<string,[string,string]> = {
+  pptx:['Choose an unencrypted PPTX with readable slide text.','Chọn tệp PPTX không mã hóa có văn bản trên trang chiếu.'],
+  xlsx:['Choose an unencrypted XLSX with readable cell values.','Chọn tệp XLSX không mã hóa có dữ liệu trong ô.'],
+  rtf:['Choose a valid RTF with readable text and a Windows 1250–1258 code page.','Chọn tệp RTF hợp lệ có văn bản và bảng mã Windows 1250–1258.'],
+  color:['Check the selected colors and tolerance.','Kiểm tra màu đã chọn và dung sai.'],
   epub:['Choose an unencrypted EPUB with readable XHTML chapters.','Chọn tệp EPUB không mã hóa, có các chương XHTML chứa văn bản.'],
   docx:['Choose a valid, unencrypted DOCX with readable body text.','Chọn tệp DOCX hợp lệ, không mã hóa và có văn bản trong phần nội dung.'],
   input:['Choose images or enter readable text.','Chọn ảnh hoặc nhập văn bản.'],
@@ -61,7 +65,7 @@ export function CreateTools({lang,open}:CreateToolsProps) {
   const [count,setCount] = useState('1')
   const [text,setText] = useState('')
   const [files,setFiles] = useState<File[]>([])
-  const archive = source === 'docx' || source === 'epub'
+  const fileOnly = ['docx','pptx','xlsx','epub','rtf'].includes(source)
   const images = source === 'images'
   const blank = source === 'blank'
   function submit() {
@@ -78,25 +82,31 @@ export function CreateTools({lang,open}:CreateToolsProps) {
         <option value="blank">{t('Blank pages','Trang trắng')}</option>
         <option value="images">{t('Images','Hình ảnh')}</option>
         <option value="docx">Word (.docx)</option>
+        <option value="pptx">PowerPoint (.pptx)</option>
+        <option value="xlsx">Excel (.xlsx)</option>
+        <option value="rtf">RTF (.rtf)</option>
         <option value="epub">EPUB</option>
         <option value="text">{t('Plain text','Văn bản thuần')}</option>
         <option value="md">Markdown</option><option value="html">HTML</option>
       </select>
     </label>
     {blank ? <label>{t('Pages (1–500)','Số trang (1–500)')}<input className={field} type="number" min={1} max={500} value={count} onChange={e=>setCount(e.target.value)} /></label> : <>
-      <label className="min-w-0">{archive ? t('Local file (up to 20 MiB)','Tệp trên thiết bị (tối đa 20 MiB)') : images ? t('One page per image','Mỗi ảnh một trang') : t('Local file or paste below','Chọn tệp hoặc dán nội dung')}
+      <label className="min-w-0">{fileOnly ? t('Local file (up to 20 MiB)','Tệp trên thiết bị (tối đa 20 MiB)') : images ? t('One page per image','Mỗi ảnh một trang') : t('Local file or paste below','Chọn tệp hoặc dán nội dung')}
         <input key={source} className={field+' file:mr-2 file:cursor-pointer file:font-medium'} type="file" multiple={images}
-          accept={archive ? '.'+source : images ? 'image/png,image/jpeg,image/webp' : source==='html'?'.html,.htm':source==='md'?'.md,.markdown':'.txt'}
+          accept={fileOnly ? '.'+source : images ? 'image/png,image/jpeg,image/webp' : source==='html'?'.html,.htm':source==='md'?'.md,.markdown':'.txt'}
           onChange={e=>{
             const selected = Array.from(e.target.files ?? [])
-            if (images || archive) setFiles(selected)
+            if (images || fileOnly) setFiles(selected)
             else if (selected.length) void run(async()=>{
               if (selected[0].size > 2000000) throw Error('limit')
               setText(await selected[0].text());setFiles(selected)
             })
           }} />
       </label>
-      {source === 'epub' ? <p className={hint}>{t('Reflows main chapters in reading order. Images, styles, supplementary sections and links are omitted.','Dàn lại văn bản các chương chính theo thứ tự đọc. Bỏ qua ảnh, định dạng, phần bổ sung và liên kết.')}</p> :
+      {source === 'pptx' ? <p className={hint}>{t('Reflows text in slide order. Skips hidden slides, images, speaker notes and layout.','Dàn lại văn bản theo thứ tự trang chiếu. Bỏ qua trang chiếu ẩn, ảnh, ghi chú thuyết trình và bố cục.')}</p> :
+      source === 'xlsx' ? <p className={hint}>{t('Stored cell values only, separated by |. Hidden sheets and rows are skipped. Hidden columns are included. No formatting or formula calculation.','Chỉ lấy giá trị ô đã lưu, ngăn cách bằng dấu |. Bỏ qua trang tính và hàng ẩn. Vẫn lấy cột ẩn. Không giữ định dạng hoặc tính công thức.')}</p> :
+      source === 'rtf' ? <p className={hint}>{t('Reflows body text only. Styles, images and embedded objects are omitted. Links are not opened.','Chỉ dàn lại văn bản chính. Bỏ qua định dạng, ảnh và đối tượng nhúng. Không mở liên kết.')}</p> :
+      source === 'epub' ? <p className={hint}>{t('Reflows main chapters in reading order. Images, styles, supplementary sections and links are omitted.','Dàn lại văn bản các chương chính theo thứ tự đọc. Bỏ qua ảnh, định dạng, phần bổ sung và liên kết.')}</p> :
       source === 'docx' ? <p className={hint}>{t('Paragraphs reflow. Table cells become plain text separated by |. Images, styles, headers, footers and original pagination are omitted. Links are not opened.','Văn bản được dàn lại. Các ô trong bảng chuyển thành chữ, ngăn cách bằng dấu |. Bỏ qua ảnh, định dạng, đầu trang, chân trang và cách ngắt trang gốc. Không mở liên kết.')}</p> : images ? <p className={hint}>PNG · JPEG · WebP</p> : <>
         <textarea className={field} aria-label={t('Content','Nội dung')} rows={6} value={text} onChange={e=>setText(e.target.value)} />
         {source !== 'text' && <p className={hint}>{t('Basic text, headings and lists only. Images and styles are ignored.','Chỉ lấy văn bản, tiêu đề và danh sách cơ bản. Bỏ qua ảnh và kiểu trình bày.')}</p>}
@@ -115,6 +125,9 @@ export function ConvertTools({lang,snapshot,apply,name}:ConvertToolsProps) {
   const {busy,t,run,feedback,setStatus,live} = useJob(lang)
   const [format,setFormat] = useState<Options['format']>('png')
   const [filter,setFilter] = useState<Filter>('color')
+  const [from,setFrom] = useState('#000000')
+  const [to,setTo] = useState('#4f46e5')
+  const [tolerance,setTolerance] = useState(0)
   const [dpi,setDpi] = useState(144)
   const [long,setLong] = useState(false)
   const [range,setRange] = useState('')
@@ -125,7 +138,7 @@ export function ConvertTools({lang,snapshot,apply,name}:ConvertToolsProps) {
     void run(async()=>{
       const {convert} = await import('./export')
       const pageLabel = t('Page','Trang')
-      const result = await convert(await snapshot(),{format,filter,dpi,range:scan?'':range,long:image && long,pageLabel},(n,total)=>{
+      const result = await convert(await snapshot(),{format,filter,replacement:{from,to,tolerance},dpi,range:scan?'':range,long:image && long,pageLabel},(n,total)=>{
         if (!live.current) throw Error('closed')
         setStatus(`${pageLabel} ${n} / ${total}`)
       })
@@ -154,8 +167,18 @@ export function ConvertTools({lang,snapshot,apply,name}:ConvertToolsProps) {
       <label>DPI<select className={field} value={dpi} onChange={e=>setDpi(Number(e.target.value))}>{[72,96,144,200,300].map(d=><option key={d}>{d}</option>)}</select></label>
       <label>{t('Scan filter','Bộ lọc ảnh quét')}<select className={field} value={filter} onChange={e=>setFilter(e.target.value as Filter)}>
         <option value="color">{t('Original','Gốc')}</option><option value="gray">{t('Grayscale','Thang xám')}</option>
+        <option value="invert">{t('Invert colors','Đảo màu')}</option>
+        <option value="replace">{t('Replace color','Thay màu')}</option>
         <option value="mono">{t('Black & white','Đen trắng')}</option><option value="contrast">{t('High contrast','Tương phản cao')}</option>
       </select></label>
+    </div>}
+    {(image || scan || format === 'html') && filter === 'replace' && <div className="grid grid-cols-2 gap-2">
+      <label>{t('Original color','Màu gốc')}<input type="color" className={field+' h-10'} value={from} onChange={e=>setFrom(e.target.value)} /></label>
+      <label>{t('New color','Màu mới')}<input type="color" className={field+' h-10'} value={to} onChange={e=>setTo(e.target.value)} /></label>
+      <label className="col-span-2">{t('RGB tolerance','Dung sai RGB')} · {tolerance}
+        <input type="range" className="block w-full" min={0} max={255} value={tolerance} onChange={e=>setTolerance(Number(e.target.value))} />
+        <span className={hint}>{t('0 matches exactly. Increase to include nearby shades in each channel.','0 chỉ thay màu trùng khớp. Tăng dung sai để chọn các sắc độ gần nhau trên từng kênh màu.')}</span>
+      </label>
     </div>}
     {image && <label className="flex items-center gap-2"><input type="checkbox" checked={long} onChange={e=>setLong(e.target.checked)} />{t('Join into one tall image','Ghép thành một ảnh dài')}</label>}
     <p className={hint}>{format === 'html' ? t('One offline HTML file with embedded PNG pages. Text cannot be selected and links and forms are inactive.','Một tệp HTML ngoại tuyến chứa ảnh PNG từng trang. Không chọn được chữ. Liên kết và biểu mẫu không hoạt động.') : scan ? t('Replaces every page with a JPEG. Text, links and forms are flattened. Form values may be lost.','Thay mọi trang bằng ảnh JPEG. Mất lớp chữ và liên kết. Có thể mất dữ liệu biểu mẫu.') : image ? long ? t('Up to 16,384 px per side and 24 MP.','Tối đa 16.384 px mỗi chiều và 24 MP.') : t('Multiple pages download as ZIP.','Nhiều trang sẽ được nén thành ZIP.') : (format==='csv' || format==='xlsx') ? t('First column is the page number. Columns are estimated from tabs, pipes and repeated spaces.','Cột đầu là số trang. Tách cột theo tab, dấu | và nhiều khoảng trắng.') : t('Extracts existing text only. No OCR.','Chỉ trích xuất lớp chữ có sẵn. Không chạy OCR.')}</p>

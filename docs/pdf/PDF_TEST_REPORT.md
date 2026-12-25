@@ -2,6 +2,19 @@
 
 Tested on Windows 11 with Python 3.12, JDK 17, Node 24 and Next.js 16.1.1. Files were generated locally. The browser UI and public infrastructure remain unqualified. Run from the repository root after [setup](PDF_DEPLOYMENT.md). Use a disposable database and test credentials only.
 
+## Standalone follow-up
+
+| Check | Observed result |
+| --- | --- |
+| `python -m pytest -q tests -rs` with core requirements and PDFBox | 384 passed, seven optional tests skipped |
+| Same command with both optional requirements, `PDF_OCR_MODEL_DIR` and `PDF_INTEL_LAYOUT=1` | 394 passed, no skips. Both runs emitted one AnyIO deprecation warning. The full environment passed `python -m pip check`. |
+| `npm.cmd test` from the client | 53 passed, including geometry, printable comparison, attachment removal, page automation, color conversion, OOXML import and XFDF |
+| `npm.cmd run build` | Webpack and TypeScript passed. The locale route is dynamic. |
+| `python scripts/pdf-licenses.py` | 167 entries and 85 distinct notices verified. Redistribution review remains open. |
+| Tool discovery | The full environment described 100 worker operations and exposed three history models in source. All 59 names in the brief are covered across these sets. Availability depends on installed runtimes, document state and route. Assistant permissions remain narrower. |
+
+The regional assistant test intercepts the model call and inspects the actual selected blocks after worker extraction. It does not assess inference quality. The OCR batch test uses real local weights and compares rendered pixels after the searchable layer is applied. The Next.js build and server startup logs do not establish browser behavior. The browser tester could not start because its model was unavailable.
+
 ## VNoteMate integration baseline through `50979b4`
 
 These results describe the original integration. Its RAG upload tests, dashboard and other host pages are outside the standalone distribution. See the [standalone checks](../../README.md) for this repository.

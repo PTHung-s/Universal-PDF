@@ -21,6 +21,7 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
   const [order, setOrder] = useState<number[]>([])
   const [range, setRange] = useState('')
   const [byBookmarks, setByBookmarks] = useState(false)
+  const [openPage, setOpenPage] = useState('')
   const [fieldIndex, setFieldIndex] = useState(0)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -67,6 +68,10 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
     ),
     limit: t('Too large. Process smaller groups.', 'Quá lớn. Hãy xử lý từng nhóm nhỏ.'),
     url: t('Enter an HTTP or HTTPS URL.', 'Nhập URL HTTP hoặc HTTPS.'),
+    view: t('Choose a layout, panel or opening page.', 'Chọn bố cục, bảng điều khiển hoặc trang khi mở.'),
+    noText: t('No usable text found. Try OCR first for scans.', 'Không tìm thấy văn bản phù hợp. Hãy dùng OCR cho bản quét.'),
+    noLinks: t('No new web links found.', 'Không tìm thấy liên kết web mới.'),
+    wasm: t('Could not load PDFium.', 'Không tải được PDFium.'),
     worker: t('Cannot start local worker.', 'Không thể khởi động trình xử lý cục bộ.'),
     font: t('Could not load Noto Sans.', 'Không tải được Noto Sans.'),
   }
@@ -119,14 +124,14 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
           link.href = URL.createObjectURL(
             new Blob([new Uint8Array(result.bytes)], { type: `application/${result.download}` }),
           )
-          link.download = `${name.replace(/\.pdf$/i, '')}-${op}.${result.download}`
+          link.download = result.filename ?? `${name.replace(/\.pdf$/i, '')}-${op}.${result.download}`
           link.click()
           setTimeout(() => URL.revokeObjectURL(link.href), 60000)
-          setMessage(t('Download started.', 'Đã bắt đầu tải xuống.'))
+          setMessage(result.filename ? t(`Downloading ${result.filename}`, `Đang tải ${result.filename}`) : t('Download started.', 'Đã bắt đầu tải xuống.'))
         } else {
           apply(result.bytes, label)
           setInfo(undefined)
-          setMessage(t('Applied.', 'Đã áp dụng.'))
+          setMessage(result.links ? t(`Added ${result.links} web links.`, `Đã thêm ${result.links} liên kết web.`) : t('Applied.', 'Đã áp dụng.'))
         }
       } catch {
         fail('output')
@@ -195,6 +200,7 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
           onChange={(e) => {
             const next = e.target.value as Tool
             setOp(next)
+            setOpenPage('')
             setMessage('')
             setInfo(undefined)
             if (['metadata', 'fill', 'order', 'removeBlank'].includes(next)) void run('inspect')
@@ -243,6 +249,88 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
                   <p>{t('No empty pages found.', 'Không tìm thấy trang trắng.')}</p>
                 )}
               </fieldset>
+            )}
+            {op === 'pageLabels' && (
+              <>
+                <p>{t(
+                  'Number selected pages in document order. Labels appear in compatible viewers and do not print on the page.',
+                  'Đánh số các trang đã chọn theo thứ tự tài liệu. Nhãn hiển thị trong trình đọc hỗ trợ và không in lên trang.',
+                )}</p>
+                <label>
+                  {t('Numbering style', 'Kiểu đánh số')}
+                  <select name="style" className={input}>
+                    <option value="D">1, 2, 3</option>
+                    <option value="R">I, II, III</option>
+                    <option value="r">i, ii, iii</option>
+                    <option value="A">A, B, C</option>
+                    <option value="a">a, b, c</option>
+                  </select>
+                </label>
+                <label>
+                  {t('Prefix', 'Tiền tố')}
+                  <input className={input} name="prefix" maxLength={100} placeholder={t('Chapter 1-', 'Chương 1-')} />
+                </label>
+                <label>
+                  {t('Start number', 'Số bắt đầu')}
+                  <input className={input} name="start" type="number" min={1} max={10000} defaultValue={1} required />
+                </label>
+              </>
+            )}
+            {op === 'initialView' && (
+              <>
+                <p>{t('These settings take effect when reopened in a compatible viewer.', 'Cài đặt có hiệu lực khi mở lại bằng trình đọc hỗ trợ.')}</p>
+                <label>
+                  {t('Page layout', 'Bố cục trang')}
+                  <select name="layout" className={input}>
+                    <option value="">{t('Keep current', 'Giữ nguyên')}</option>
+                    <option value="SinglePage">{t('Single page', 'Trang đơn')}</option>
+                    <option value="OneColumn">{t('Continuous', 'Cuộn liên tục')}</option>
+                    <option value="TwoColumnLeft">{t('Two columns, odd pages left', 'Hai cột, trang lẻ bên trái')}</option>
+                    <option value="TwoColumnRight">{t('Two columns, odd pages right', 'Hai cột, trang lẻ bên phải')}</option>
+                    <option value="TwoPageLeft">{t('Two pages, odd pages left', 'Hai trang, trang lẻ bên trái')}</option>
+                    <option value="TwoPageRight">{t('Two pages, odd pages right', 'Hai trang, trang lẻ bên phải')}</option>
+                  </select>
+                </label>
+                <label>
+                  {t('Opening mode', 'Chế độ mở')}
+                  <select name="mode" className={input}>
+                    <option value="">{t('Keep current', 'Giữ nguyên')}</option>
+                    <option value="UseNone">{t('No panel', 'Ẩn bảng bên')}</option>
+                    <option value="UseOutlines">{t('Bookmarks', 'Dấu trang')}</option>
+                    <option value="UseThumbs">{t('Page thumbnails', 'Hình thu nhỏ trang')}</option>
+                    <option value="UseOC">{t('Layers', 'Lớp')}</option>
+                    <option value="UseAttachments">{t('Attachments', 'Tệp đính kèm')}</option>
+                    <option value="FullScreen">{t('Full screen', 'Toàn màn hình')}</option>
+                  </select>
+                </label>
+                <label>
+                  {t('Open at page', 'Mở tại trang')}
+                  <input className={input} name="page" type="number" min={1} placeholder={t('Keep current', 'Giữ nguyên')}
+                    value={openPage} onChange={(e) => setOpenPage(e.target.value)} />
+                </label>
+                {openPage && (
+                  <label>
+                    {t('Zoom (replaces the current opening action)', 'Thu phóng (thay thế tác vụ khi mở hiện tại)')}
+                    <select name="zoom" className={input}>
+                      <option value="Fit">{t('Fit page', 'Vừa trang')}</option>
+                      <option value="FitH">{t('Fit width', 'Vừa chiều rộng')}</option>
+                      <option value="XYZ">100%</option>
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
+            {op === 'autoName' && (
+              <p>{t(
+                'Download a copy of the entire PDF named after the first usable line on the selected pages. Check the filename before sharing.',
+                'Tải bản sao toàn bộ PDF với tên lấy từ dòng văn bản phù hợp đầu tiên trên các trang đã chọn. Kiểm tra tên tệp trước khi chia sẻ.',
+              )}</p>
+            )}
+            {op === 'autoLink' && (
+              <p>{t(
+                'Make HTTP and HTTPS addresses in selectable text clickable. Existing links are preserved.',
+                'Tạo liên kết cho địa chỉ HTTP và HTTPS trong văn bản có thể chọn. Giữ nguyên liên kết hiện có.',
+              )}</p>
             )}
             {op === 'order' && (
               <>
@@ -336,7 +424,7 @@ function Panel({ lang, snapshot, apply, name }: LocalToolsProps) {
               </label>
             )}
             {!(op === 'split' && byBookmarks) &&
-              !['metadata', 'flatten', 'fill', 'merge', 'blank', 'order', 'removeBlank'].includes(op) && (
+              !['metadata', 'initialView', 'flatten', 'fill', 'merge', 'blank', 'order', 'removeBlank'].includes(op) && (
                 <label>
                   {t('Pages', 'Trang')}
                   <input

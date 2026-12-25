@@ -413,3 +413,33 @@ def test_long_page_evidence():
     chosen = select([row], 'dien truong')[0]
     assert 'Điện trường' in chosen['text'] and chosen['boxes'][-1] == [0, 29, 20, 30]
     assert len(chosen['text']) <= 6000 and len(chosen['boxes']) == len(chosen['text'].splitlines())
+
+
+def test_region_question_filters_cached_page_before_model(client, monkeypatch):
+    pdf = FPDF(unit='pt', format=(400, 600))
+    pdf.add_page()
+    pdf.set_font('Helvetica', size=12)
+    pdf.text(50, 80, 'Public topic')
+    pdf.text(50, 480, 'Private appendix')
+    doc = ROOT + '/' + client.post(ROOT, content=bytes(pdf.output()), headers=PDF).json()['id']
+    seen = []
+
+    async def answer(owner, question, pages, selection, schemas, lang):
+        seen.append((pages[1], set(schemas)))
+        return dict(answer='Topic', citations=[1], proposals=[])
+
+    monkeypatch.setattr(assistant, 'available', lambda: True)
+    monkeypatch.setattr(assistant, 'ask', answer)
+    body = dict(expected_version=1, pages=[1], question='Private appendix?')
+    region = [0, 400, 400, 600]
+    for extra in ({}, {'region': region}, {}):
+        response = client.post(doc + '/ask', json=body | extra)
+        assert response.status_code == 200, response.text
+    assert 'Private appendix' in seen[0][0] and seen[0] == seen[2]
+    assert 'Public topic' in seen[1][0] and 'Private' not in seen[1][0]
+    assert seen[1][1] == {'pdf.highlight'}
+    for extra in [dict(pages=[1, 2]), dict(selection='extra'), dict(region=[1, 1, 0, 2]),
+                  dict(region=[0, 200, 400, 300]), dict(region=[0, 400, 55, 600])]:
+        response = client.post(doc + '/ask', json=dict(body, region=region) | extra)
+        assert response.status_code == 422
+    assert len(seen) == 3

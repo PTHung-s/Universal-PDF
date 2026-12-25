@@ -1,6 +1,7 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
+import {AttachmentBrowser} from './AttachmentBrowser'
 import {initial, recipeSchema, withinLimits, type Recipe, type Update} from './recipe'
 
 const field = 'mt-1 block w-full min-w-0 rounded-md border bg-background p-2 text-sm'
@@ -19,6 +20,7 @@ function download(blob:Blob, name:string) {
 export function BatchTools({lang}:{lang:'vi'|'en'}) {
   const t = (en:string,vi:string) => lang === 'vi' ? vi : en
   const [files,setFiles] = useState<File[]>([])
+  const [selection,setSelection] = useState(0)
   const [overlay,setOverlay] = useState<File>()
   const [importId,setImportId] = useState(0)
   const [extras,setExtras] = useState<File[]>([])
@@ -83,8 +85,9 @@ export function BatchTools({lang}:{lang:'vi'|'en'}) {
   return <section className="grid w-full min-w-0 max-w-[340px] gap-3 text-sm">
     <fieldset disabled={busy || reading} className="grid min-w-0 gap-3">
       <label>{t('Local PDFs','PDF trên thiết bị')}
-        <input type="file" accept=".pdf,application/pdf" multiple className={field} onChange={e=>{reset();setFiles(Array.from(e.target.files || []))}} />
+        <input type="file" accept=".pdf,application/pdf" multiple className={field} onChange={e=>{reset();setSelection(n=>n+1);setFiles(Array.from(e.target.files || []))}} />
       </label>
+      {files.length>0 && files.length<=25 && <AttachmentBrowser key={selection} files={files} t={t} download={download}/>}
       <p className={hint}>{t('Up to 25 PDFs · 50 MiB total · 1,000 pages and 100 parts per file · 100 MiB output. Originals stay on this device.','Tối đa 25 PDF · tổng 50 MiB · 1.000 trang và 100 phần mỗi tệp · đầu ra 100 MiB. Bản gốc ở lại trên thiết bị.')}</p>
       <div className="flex gap-2 text-xs">
         <label className={button+' cursor-pointer focus-within:ring-2'}>{t('Import recipe','Nhập quy trình')}

@@ -2,17 +2,88 @@ import { PDFDocument, PageSizes } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import { unzipSync } from 'fflate'
 
-export type Source = 'blank'|'images'|'text'|'md'|'html'|'docx'|'epub'
+type Archive = 'docx'|'epub'|'pptx'|'xlsx'
+export type Source = 'blank'|'images'|'text'|'md'|'html'|Archive|'rtf'
 export type Paper = 'A4'|'A5'|'Letter'
 type Line = {text:string; size:number}
 
-// Read only explicitly selected ZIP members. The budget spans all passes over an EPUB.
-async function openArchive(files:File[], format:'docx'|'epub') {
+// Extract visible body text only. Never interpret fields, objects or embedded files.
+const omittedRtf = new Set(('fonttbl colortbl stylesheet info filetbl listtable listoverridetable revtbl rsidtbl generator xmlnstbl '
+  + 'pict object objdata fldinst header headerl headerr headerf footer footerl footerr footerf footnote annotation '
+  + 'shp shppict nonshppict datastore themedata colorschememapping deleted').split(' '))
+const rtfSymbols = new Map(Object.entries({par:'\n',line:'\n',page:'\n',sect:'\n',tab:'\t',cell:'\t',row:'\n',
+  emdash:'—',endash:'–',bullet:'•',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”','~':' ','_':'-','{':'{','}':'}','\\':'\\'}))
+async function rtfText(files:File[]) {
+  if (files.length !== 1 || !/\.rtf$/i.test(files[0].name)) throw Error('rtf')
+  if (files[0].size > 20 * 1024 * 1024) throw Error('limit')
+  // One code unit per byte so that binary payload lengths remain exact.
+  const bytes = new Uint8Array(await files[0].arrayBuffer())
+  let raw = ''
+  for (let offset=0; offset<bytes.length; offset+=8192) raw += String.fromCharCode(...bytes.subarray(offset,offset+8192))
+  if (!/^\{\\rtf1(?!\d)/.test(raw)) throw Error('rtf')
+  let state = {skip:false,hidden:false,uc:1,decoder:new TextDecoder('windows-1252')}
+  const stack: (typeof state)[] = []
+  const control = /\\(?:([a-zA-Z]{1,32})(-?\d{1,10})? ?|'([a-fA-F0-9]{2})|([^a-zA-Z']))/y
+  let output = '', fallback = 0
+  const buffer = new Uint8Array(1)
+  function emit(value:string) {
+    if (fallback) { fallback--; return }
+    if (state.skip || state.hidden) return
+    output += value
+    if (output.length > 500000) throw Error('limit')
+  }
+  function ansi(byte:number) {
+    buffer[0] = byte
+    emit(byte < 128 ? String.fromCharCode(byte) : state.decoder.decode(buffer))
+  }
+  for (let i=0; i<raw.length;) {
+    const ch = raw[i++]
+    if (ch === '{') {
+      if (stack.length >= 150) throw Error('limit')
+      stack.push({...state}); fallback = 0
+    } else if (ch === '}') {
+      state = stack.pop()!; fallback = 0
+      if (!stack.length) {
+        if (raw.slice(i).trim() || !output.trim()) throw Error('rtf')
+        return output.trim()
+      }
+    } else if (ch === '\\') {
+      control.lastIndex = i-1
+      const token = control.exec(raw)
+      if (!token) throw Error('rtf')
+      i = control.lastIndex
+      const word = token[1] ?? token[4], value = Number(token[2])
+      if (word === 'bin') {
+        if (!(value >= 0 && value <= raw.length-i)) throw Error('rtf')
+        i += value
+      } else if (state.skip) continue
+      else if (token[3]) ansi(parseInt(token[3],16))
+      else if (word === '*' || omittedRtf.has(word)) state.skip = true
+      else if (word === 'v') state.hidden = value !== 0
+      else if (word === 'plain') state.hidden = false
+      else if (word === 'ansicpg') {
+        if (!(value >= 1250 && value <= 1258)) throw Error('rtf')
+        state.decoder = new TextDecoder('windows-'+value)
+      } else if (word === 'uc') {
+        if (!(value >= 0 && value <= 255)) throw Error('rtf')
+        state.uc = value
+      } else if (word === 'u') {
+        if (!(value >= -32768 && value <= 65535)) throw Error('rtf')
+        fallback = 0
+        emit(String.fromCharCode(value)); fallback = state.uc
+      } else if (rtfSymbols.has(word)) emit(rtfSymbols.get(word)!)
+    } else if (!state.skip && ch >= ' ') ansi(ch.charCodeAt(0))
+  }
+  throw Error('rtf')
+}
+
+// Read only explicitly selected ZIP members. The budget spans all passes over a file.
+async function openArchive(files:File[], format:Archive) {
   if (files.length !== 1 || !files[0].name.toLowerCase().endsWith('.'+format)) throw Error(format)
   if (files[0].size > 20 * 1024 * 1024) throw Error('limit')
   const bytes = new Uint8Array(await files[0].arrayBuffer())
   const maxBytes = 4 * 1024 * 1024
-  let remaining = format === 'epub' ? 12 * 1024 * 1024 : maxBytes
+  let remaining = format === 'docx' ? maxBytes : 12 * 1024 * 1024
   return (paths:string[]) => {
     const wanted = new Set(paths)
     const sizes = new Map<string,number>()
@@ -45,10 +116,11 @@ function xmlRoot(bytes:Uint8Array, chapter=false) {
   return parsed.documentElement
 }
 
-async function archiveText(files:File[],format:'docx'|'epub') {
+async function archiveText(files:File[],format:Archive) {
   try {
     const read = await openArchive(files,format)
     if (format === 'epub') return epubText(read)
+    if (format === 'pptx' || format === 'xlsx') return officeText(read,format)
     const part = 'word/document.xml'
     return docxText(xmlRoot(read([part])[part]))
   } catch (error) {
@@ -107,6 +179,143 @@ function epubText(read:Awaited<ReturnType<typeof openArchive>>) {
   const text = texts.filter(Boolean).join('\n\n')
   if (!text) throw Error('epub')
   return text
+}
+
+function children(parent:Element, name?:string) {
+  const result:Element[] = []
+  for (let node=parent.firstChild; node; node=node.nextSibling) {
+    if (node.nodeType !== 1) continue
+    const el = node as Element
+    if (el.namespaceURI === parent.namespaceURI && (!name || el.localName === name)) result.push(el)
+  }
+  return result
+}
+
+// Follow the ordered slide/sheet list, never ZIP order or external relationships.
+function officeText(read:Awaited<ReturnType<typeof openArchive>>, format:'pptx'|'xlsx') {
+  const slides = format === 'pptx'
+  const folder = slides ? 'ppt' : 'xl', main = slides ? 'presentation' : 'workbook'
+  const kind = slides ? 'slide' : 'worksheet'
+  const index = `${folder}/${main}.xml`, links = `${folder}/_rels/${main}.xml.rels`
+  const metadata = read([index,links])
+  const root = xmlRoot(metadata[index]), rels = xmlRoot(metadata[links])
+  const base = 'http://schemas.openxmlformats.org'
+  const ns = `${base}/${slides?'presentationml':'spreadsheetml'}/2006/main`
+  const rel = `${base}/officeDocument/2006/relationships`
+  if (root.localName !== main || root.namespaceURI !== ns || rels.localName !== 'Relationships' ||
+      rels.namespaceURI !== base+'/package/2006/relationships') throw Error(format)
+  const targets = new Map<string,Element>()
+  let strings = ''
+  for (const link of children(rels,'Relationship')) {
+    const id = link.getAttribute('Id')
+    if (!id || targets.has(id)) throw Error(format)
+    targets.set(id,link)
+    if (!slides && link.getAttribute('Type') === rel+'/sharedStrings') {
+      if (strings) throw Error(format)
+      strings = localTarget(link,'sharedStrings')
+    }
+  }
+  function localTarget(link:Element, type:string) {
+    const target = link.getAttribute('Target') || ''
+    const path = target.startsWith('/') ? target.slice(1) : folder+'/'+target
+    const allowed = type === 'sharedStrings' ? path === 'xl/sharedStrings.xml' :
+      (slides ? /^ppt\/slides\/[\w.-]+\.xml$/ : /^xl\/worksheets\/[\w.-]+\.xml$/).test(path)
+    if (!allowed || link.getAttribute('Type') !== rel+'/'+type || (link.getAttribute('TargetMode') || 'Internal') !== 'Internal') throw Error(format)
+    return path
+  }
+  const lists = children(root,slides?'sldIdLst':'sheets')
+  if (lists.length !== 1) throw Error(format)
+  const parts = new Map<string,string>()
+  for (const item of children(lists[0],slides?'sldId':'sheet')) {
+    if (!slides && ['hidden','veryHidden'].includes(item.getAttribute('state') || '')) continue
+    const link = targets.get(item.getAttributeNS(rel,'id') || '')
+    if (!link) throw Error(format)
+    const path = localTarget(link,kind)
+    if (parts.has(path)) throw Error(format)
+    if (parts.size >= 500) throw Error('limit')
+    parts.set(path,item.getAttribute('name') || '')
+  }
+  const archive = read([...parts.keys(),...(strings?[strings]:[])])
+  const shared:string[] = []
+  if (strings) {
+    const sst = xmlRoot(archive[strings])
+    if (sst.localName !== 'sst' || sst.namespaceURI !== ns) throw Error(format)
+    for (const item of children(sst,'si')) shared.push(cellString(item))
+  }
+  let remaining = 500000
+  const sections:string[] = []
+  for (const [path,name] of parts) {
+    const page = xmlRoot(archive[path])
+    if (page.namespaceURI !== ns || page.localName !== (slides?'sld':'worksheet')) throw Error(format)
+    const text = slides ? slideText(page) : sheetText(page,shared,remaining)
+    if (!text.trim()) continue
+    const section = name ? name+'\n'+text : text
+    remaining -= section.length + (sections.length ? 2 : 0)
+    if (remaining < 0) throw Error('limit')
+    sections.push(section)
+  }
+  if (!sections.length) throw Error(format)
+  return sections.join('\n\n')
+}
+
+function slideText(page:Element) {
+  const drawing = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+  if (['0','false'].includes(page.getAttribute('show') || '')) return ''
+  const content = children(page,'cSld')[0]
+  if (!content) throw Error('pptx')
+  const tree = children(content,'spTree')[0]
+  if (!tree) throw Error('pptx')
+  const lines:string[] = []
+  function visit(node:Element, depth:number) {
+    if (depth > 64) throw Error('limit')
+    if (node.namespaceURI === drawing && node.localName === 'p') {
+      let line = ''
+      for (const run of children(node)) {
+        if (run.localName === 'br') line += '\n'
+        if (run.localName === 'r' || run.localName === 'fld') line += children(run,'t')[0]?.textContent ?? ''
+      }
+      if (line.trim()) lines.push(line)
+      return
+    }
+    for (let child=node.firstChild; child; child=child.nextSibling) {
+      if (child.nodeType === 1) visit(child as Element,depth+1)
+    }
+  }
+  visit(tree,0)
+  return lines.join('\n')
+}
+
+function cellString(item:Element) {
+  return children(item).map(el=>el.localName === 't' ? el.textContent :
+    el.localName === 'r' ? children(el,'t')[0]?.textContent : '').join('')
+}
+
+function sheetText(page:Element, shared:string[], remaining:number) {
+  const data = children(page,'sheetData')[0]
+  if (!data) throw Error('xlsx')
+  const rows:string[] = []
+  for (const row of children(data,'row')) {
+    if (['1','true'].includes(row.getAttribute('hidden') || '')) continue
+    const cells:string[] = []
+    for (const cell of children(row,'c')) {
+      const type = cell.getAttribute('t')
+      // Read stored values only. Never evaluate formulas or follow references.
+      let value = children(cell,'v')[0]?.textContent ?? ''
+      if (type === 'inlineStr') {
+        const inline = children(cell,'is')[0]
+        value = inline ? cellString(inline) : ''
+      } else if (type === 's') {
+        if (!/^\d+$/.test(value) || Number(value) >= shared.length) throw Error('xlsx')
+        value = shared[Number(value)]
+      } else if (type === 'b' && value) value = value === '1' ? 'TRUE' : 'FALSE'
+      // A tiny sheet can reference the same large shared string thousands of times.
+      remaining -= value.length + (cells.length ? 3 : 0)
+      if (remaining < 0) throw Error('limit')
+      cells.push(value)
+    }
+    if (cells.some(value=>value.trim())) rows.push(cells.join(' | '))
+  }
+  return rows.join('\n')
 }
 
 function docxText(root:Element) {
@@ -280,6 +489,10 @@ export async function create(source:Source, size:Paper, landscape:boolean, count
     if (!files.length) throw Error('input')
     if (files.length > 100 || files.reduce((n,file)=>n+file.size,0) > 100*1024*1024) throw Error('limit')
     for (const file of files) await addPhoto(doc,paper,file)
-  } else await write(doc,paper,source,source === 'docx' || source === 'epub' ? await archiveText(files,source) : text)
+  } else {
+    if (source === 'rtf') text = await rtfText(files)
+    if (source === 'docx' || source === 'epub' || source === 'pptx' || source === 'xlsx') text = await archiveText(files,source)
+    await write(doc,paper,source,text)
+  }
   return doc.save()
 }

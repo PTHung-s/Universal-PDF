@@ -6,7 +6,9 @@ import { CloudCheck, CloudUpload, Download, History, LoaderCircle, LockKeyhole, 
 import { TokenField } from './TokenField'
 import { apiClient, MissingToken } from '@/lib/api-client'
 import { action, primary, ToolForm } from './ToolForm'
+import type { PreviewPage } from './region'
 import { Chat, type Answer } from './Chat'
+import { comparisonReport, type Comparison } from './comparison'
 import { Result } from './Result'
 import { saveFile, toolTitle, type Command, type Tool, type Translate } from './schema'
 
@@ -41,6 +43,7 @@ function errorText(error: unknown, t: Translate) {
   if (response.status === 404) return t('PDF service disabled or copy expired. Check with your administrator or upload a fresh copy.', 'Dịch vụ PDF chưa bật hoặc bản sao đã hết hạn. Liên hệ quản trị viên hoặc tải bản mới lên.')
   if (response.status === 409) return t('Server version changed. Refresh history before syncing.', 'Phiên bản trên máy chủ đã thay đổi. Làm mới lịch sử trước khi đồng bộ.')
   if (response.status === 413) return t('Limit PDFs to 32 MiB and tool attachments to 3 MB.', 'Giới hạn PDF ở 32 MiB và tệp đính kèm ở 3 MB.')
+  if (response.data?.detail === 'empty_region') return t('No complete text block in this region. Expand the selection.', 'Vùng này chưa chứa trọn khối chữ nào. Hãy mở rộng vùng chọn.')
   if (response.status === 422) return t('Check the PDF, page range and tool values. Unlock encrypted files first.', 'Kiểm tra PDF, khoảng trang và thông số công cụ. Mở khóa tệp đã mã hóa trước.')
   if (response.status === 502 || response.status === 503) return t('Service unavailable. Try again later or contact your administrator.', 'Dịch vụ chưa sẵn sàng. Thử lại sau hoặc liên hệ quản trị viên.')
   if (response.status === 429) return t('Too many requests. Try again shortly.', 'Quá nhiều yêu cầu. Hãy thử lại sau.')
@@ -59,7 +62,7 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
   const [synced, setSynced] = useState<number | undefined>(resume ? 1 : undefined)
   const [catalog, setCatalog] = useState<Catalog | undefined>(resume?.catalog)
   const [comparePage, setComparePage] = useState('1')
-  const [comparison, setComparison] = useState<{from:number; to:number; page:number; diff?:{data_base64:string}; status:string; changed_pixels?:number}>()
+  const [comparison, setComparison] = useState<Comparison>()
   const [versions, setVersions] = useState<Version[]>([])
   const [tab, setTab] = useState<'tools' | 'ai' | 'history'>('tools')
   const [result, setResult] = useState<unknown>()
@@ -266,6 +269,10 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
               <strong>v{comparison.from} → v{comparison.to} · {t('Page', 'Trang')} {comparison.page}</strong>
               <p>{comparison.status === 'added' ? t('Page added', 'Trang được thêm') : comparison.status === 'removed' ? t('Page removed', 'Trang đã xóa') : comparison.status === 'unchanged' ? t('No detected changes', 'Không phát hiện thay đổi') : t('Changes in red', 'Thay đổi màu đỏ')} {comparison.changed_pixels ?? ''}</p>
               {comparison.diff && <div className="aspect-[3/4] bg-contain bg-center bg-no-repeat" role="img" aria-label={t('Page comparison', 'So sánh trang')} style={{backgroundImage:`url(data:image/png;base64,${comparison.diff.data_base64})`}} />}
+              <button className={action} onClick={() => saveFile(new Blob([comparisonReport(comparison, name, lang)], { type: 'text/html;charset=utf-8' }),
+                `comparison-v${comparison.from}-v${comparison.to}-p${comparison.page}.html`)}>
+                <Download size={14} />{t('Printable report (HTML)', 'Báo cáo để in (HTML)')}
+              </button>
               <Result data={comparison} t={t} />
             </div>}
             {versions.map(v => <div key={v.version} className="flex items-center justify-between gap-2 border-b border-border py-3">
@@ -289,13 +296,21 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
             {result !== undefined && <Result data={result} t={t} />}
           </div>}
           {catalog && <div hidden={tab !== 'ai' || stale}>
-            {catalog.ai ? <Chat t={t} pageCount={doc.page_count} version={doc.version} goTo={goTo} review={review}
-              ask={(question, pages, includeSelection, receive) => run(t('Reading PDF…', 'Đang đọc PDF…'), async signal => {
+            {catalog.ai ? <Chat key={`${doc.id}-${doc.version}`} t={t} pageCount={doc.page_count} version={doc.version} goTo={goTo} review={review}
+              renderPage={(page, receive) => run(loading, async signal => {
+                checkRevision()
+                const { data } = await apiClient.post<PreviewPage>(`${endpoint(doc)}/run`, {
+                  expected_version: doc.version, operation: 'pdf.render_page', params: { page, scale: 1 },
+                }, { signal })
+                checkRevision()
+                receive(data)
+              })}
+              ask={(question, pages, includeSelection, region, receive) => run(t('Reading PDF…', 'Đang đọc PDF…'), async signal => {
                 const text = includeSelection ? await selection() : ''
                 if (text.length > 3000) throw new Error(t('Select at most 3,000 characters.', 'Chọn tối đa 3.000 ký tự.'))
                 if (includeSelection && !text.trim()) throw new Error(t('Select text in the PDF first.', 'Hãy chọn văn bản trong PDF trước.'))
                 checkRevision()
-                const { data } = await apiClient.post<Answer>(`${endpoint(doc)}/ask`, { expected_version: doc.version, question, pages, selection: text, lang }, { signal })
+                const { data } = await apiClient.post<Answer>(`${endpoint(doc)}/ask`, { expected_version: doc.version, question, pages, region, selection: text, lang }, { signal })
                 checkRevision()
                 receive(data)
               })} /> : <p>{t('AI is disabled. Ask your administrator to enable PDF chat.', 'AI chưa được bật. Liên hệ quản trị viên để bật trò chuyện với PDF.')}</p>}

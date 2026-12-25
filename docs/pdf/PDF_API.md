@@ -42,7 +42,7 @@ Send each object as a separate body. The first goes to `/run`, the second to `/p
 {"expected_version":1,"pages":[1],"question":"Which dates are listed?","selection":"","lang":"en"}
 ```
 
-Questions accept 1–12 page numbers, 1–2000 question characters, optional selection up to 3000 characters and `vi` (default) or `en`. See [agent tools](PDF_AGENT_TOOLS.md) for proposal handling.
+Questions accept 1–12 page numbers, 1–2000 question characters, optional selection up to 3000 characters and `vi` (default) or `en`. For a single page, supply `region` as `[x0,y0,x1,y1]` in absolute, unrotated PDF points with positive area and omit `selection`. Use `pixels_to_pdf` from `pdf.render_page` to map corners. Only whole indexed blocks inside this box enter ranking. Empty regions return HTTP 422 before inference. The only permitted regional proposal is a highlight with a supplied box. See [agent tools](PDF_AGENT_TOOLS.md) for proposal handling.
 
 Review the preview before sending its exact bytes to `PUT /{id}?expected_version=1&command_id={uuid}`. Generate a new UUID for each intended change. Retry an uncertain PUT or restore with the original UUID, expected version and identical payload or restore source. A matching replay returns the original receipt even if later revisions exist. Initial POST has no replay key. Reload history after an ambiguous result. On conflict, reconcile with the latest bytes and request another review before writing.
 

@@ -1,5 +1,6 @@
 """PaddleOCR DB detection and CTC decoding via CPU-only ONNX Runtime."""
 from contextlib import closing
+from functools import cached_property
 from hashlib import sha256
 from math import ceil
 from unicodedata import normalize
@@ -127,7 +128,23 @@ def _decode(image, recognizer, alphabet):
     return normalize('NFC', text), float(scores[keep, ids[keep]].mean())
 
 
-def recognize(data, root, number, region, minimum, write):
+class Models:
+    """Load verified assets lazily and reuse sessions within a single operation."""
+    def __init__(self, root):
+        self.root = root
+
+    @cached_property
+    def detector(self):
+        return _session(self.root, _DET)
+
+    @cached_property
+    def recognizer(self):
+        import yaml
+        chars = yaml.safe_load(_read(self.root, _DICT))['PostProcess']['character_dict']
+        return _session(self.root, _REC), ['', *chars, ' ']
+
+
+def recognize(data, models, number, region, minimum, check_text):
     import pypdfium2 as pdfium
     with closing(pdfium.PdfDocument(data)) as doc, closing(doc[number - 1]) as page:
         bounds = list(page.get_bbox())
@@ -135,19 +152,16 @@ def recognize(data, root, number, region, minimum, write):
         area = region or bounds
         if not (bounds[0] <= area[0] < area[2] <= bounds[2] and bounds[1] <= area[1] < area[3] <= bounds[3]):
             raise ValueError('region outside page')
-        if write:
+        if check_text:
             with closing(page.get_textpage()) as tp:
                 if tp.count_chars():
-                    raise ValueError('page already contains text')
+                    return None
         image, transform = raster(page, 2.5, region)
     back = inverse(transform)
-    boxes = _regions(image, _session(root, _DET))
+    boxes = _regions(image, models.detector)
     elements = []
     if boxes:
-        import yaml
-        rec = _session(root, _REC)
-        chars = yaml.safe_load(_read(root, _DICT))['PostProcess']['character_dict']
-        alphabet = ['', *chars, ' ']
+        rec, alphabet = models.recognizer
         for bounds_px in boxes:
             text, confidence = _decode(image.crop(bounds_px), rec, alphabet)
             if text and confidence >= minimum:

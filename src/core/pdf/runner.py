@@ -109,7 +109,7 @@ async def run(request: Request, owner: int, data: bytes, kind: str, commands: li
                  [c['operation'] for c in commands], (time.monotonic() - now) * 1000)
 
 
-async def evidence(request, owner, data, doc, digest, pages, question, selection):
+async def evidence(request, owner, data, doc, digest, pages, question, selection, region=None):
     """Reuse individual authorized pages and batch all cache misses into one worker."""
     from .retrieval import select
     keys = {page: (owner, doc, digest, 'index', page) for page in pages}
@@ -131,5 +131,5 @@ async def evidence(request, owner, data, doc, digest, pages, question, selection
                     _cache[key] = (time.monotonic() + 180, payload)
                     if len(_cache) > 128:
                         _cache.popitem(last=False)
-    excerpts = await asyncio.to_thread(select, [rows[p] for p in pages], question, selection)
+    excerpts = await asyncio.to_thread(select, [rows[p] for p in pages], question, selection, region)
     return {'signed': any(row['signed'] for row in rows.values()), 'pages': excerpts}

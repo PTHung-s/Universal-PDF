@@ -6,7 +6,7 @@ import type {
   AnnotationPlugin, AnnotationScope, BookmarkPlugin, CommandsPlugin, DocumentManagerPlugin, EmbedPdfContainer,
   ExportPlugin, FormPlugin, FullscreenPlugin, I18nPlugin, RedactionPlugin, ScrollPlugin, SelectionPlugin, UIPlugin,
 } from "@embedpdf/snippet";
-import { decodeAnnotations, encodeAnnotations, maxTransferBytes } from "./viewer-annotations";
+import { decodeAnnotations, decodeXfdf, encodeAnnotations, encodeXfdf, maxTransferBytes } from "./viewer-annotations";
 import { ArrowLeft, ArrowRight, Maximize } from "lucide-react";
 import { ViewerPalette } from "./viewer-palette";
 import { viewerCommands, type PaletteSource } from "./viewer-commands";
@@ -31,7 +31,7 @@ type Session = ViewerHandle & {
   palette: () => PaletteSource;
   navigate: (key: string) => void;
   fullscreen: () => void;
-  transfer: (source?: File) => Promise<void>;
+  transfer: (format: "json" | "xfdf", source?: File) => Promise<void>;
 };
 
 // A concurrent auto-commit can hold the lock and make commit() resolve early.
@@ -67,6 +67,8 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
   const [navigation, setNavigation] = useState<{ back: boolean; forward: boolean; fullscreen: boolean }>();
   const [annotationsReady, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [format, setFormat] = useState<"json" | "xfdf">("json");
+  const [skipped, setSkipped] = useState(0);
   useEffect(() => {
     callbacks.current = props;
     locale.current?.setLocale(lang);
@@ -230,7 +232,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
             const lines = await selection.forDocument(id).getSelectedText().toPromise().catch(() => []);
             return signal.aborted ? "" : lines.join("\n");
           },
-          async transfer(source) {
+          async transfer(format, source) {
             const doc = docs.getDocument(id);
             const permission = source ? PdfPermissionFlag.ModifyAnnotations : PdfPermissionFlag.CopyContents;
             if (!doc || (!doc.isOwnerUnlocked && !(doc.permissions & permission))) {
@@ -240,9 +242,10 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
             await flush(scope, signal);
             if (source) {
               if (source.size > maxTransferBytes) throw new RangeError();
-              const json = await source.text();
+              const data = await source.text();
               signal.throwIfAborted();
-              const items = decodeAnnotations(json, pdf.pageCount, new Set(Object.keys(scope.getState().byUid)));
+              const ids = new Set(Object.keys(scope.getState().byUid));
+              const items = format === "xfdf" ? decodeXfdf(data, pdf, ids) : decodeAnnotations(data, pdf.pageCount, ids);
               if (items.length) {
                 scope.importAnnotations(items);
                 dirty();
@@ -252,8 +255,10 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
               const items = await scope.exportAnnotations().toPromise();
               signal.throwIfAborted();
               const link = document.createElement("a");
-              link.href = URL.createObjectURL(encodeAnnotations(items));
-              link.download = `${file.name.replace(/\.pdf$/i, "")}.annotations.json`;
+              const result = format === "xfdf" ? encodeXfdf(items, pdf) : { blob: encodeAnnotations(items), skipped: 0 };
+              setSkipped(result.skipped);
+              link.href = URL.createObjectURL(result.blob);
+              link.download = `${file.name.replace(/\.pdf$/i, "")}.annotations.${format}`;
               try { link.click(); } finally { setTimeout(() => URL.revokeObjectURL(link.href), 1000); }
             }
           },
@@ -279,11 +284,12 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
     const current = session.current;
     if (!current || busy) return;
     setBusy(true);
-    try { await current.transfer(source); }
+    setSkipped(0);
+    try { await current.transfer(format, source); }
     catch {
       if (session.current === current) callbacks.current.onError(lang === "vi"
-        ? "Không thể chuyển chú thích. Kiểm tra định dạng JSON, trang, mã trùng và giới hạn 16 MiB."
-        : "Annotation transfer failed. Check JSON format, page numbers, duplicate IDs and the 16 MiB limit.");
+        ? `Không thể chuyển chú thích. Kiểm tra loại chú thích, định dạng ${format.toUpperCase()}, trang, mã trùng và giới hạn 16 MiB.`
+        : `Annotation transfer failed. Check annotation types, ${format.toUpperCase()} format, page numbers, duplicate IDs and the 16 MiB limit.`);
     } finally { if (session.current === current) setBusy(false); }
   }
 
@@ -314,8 +320,12 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
         <option value="" disabled>{lang === 'vi' ? 'Mục lục' : 'Outline'}</option>
         {outline.map(({title,page}, i) => <option key={i} value={page}>{page} · {title}</option>)}
       </select>}
-      <span>{lang === "vi" ? "Chú thích JSON" : "Annotations JSON"}</span>
-      <input hidden ref={picker} type="file" accept=".json,application/json" onChange={event => {
+      {skipped > 0 && <span role="status">{lang === "vi" ? `Đã bỏ qua ${skipped} chú thích không hỗ trợ XFDF` : `Skipped ${skipped} annotations unsupported by XFDF export`}</span>}
+      <label>{lang === "vi" ? "Chú thích" : "Annotations"} <select className="bg-background" value={format} disabled={busy}
+        onChange={event => { setFormat(event.target.value === "xfdf" ? "xfdf" : "json"); setSkipped(0); }}>
+        <option value="json">JSON</option><option value="xfdf">XFDF</option>
+      </select></label>
+      <input hidden ref={picker} type="file" accept={format === "xfdf" ? ".xfdf,application/vnd.adobe.xfdf" : ".json,application/json"} onChange={event => {
         const source = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
         if (source) void transfer(source);

@@ -8,7 +8,7 @@ const safeStem = (file:File) => file.name.replace(/\.pdf$/i,'').replace(/[^\p{L}
 function check(ok:unknown, message:Failure): asserts ok {
   if (!ok) throw new Error(message)
 }
-async function open(file:File) {
+export async function open(file:File) {
   const doc = await PDFDocument.load(await file.arrayBuffer(), {updateMetadata:false, throwOnInvalidObject:true})
   check(doc.getPageCount() > 0, 'invalid')
   check(doc.getPageCount() <= 1000,'limit')

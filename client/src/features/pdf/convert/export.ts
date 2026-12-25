@@ -3,11 +3,11 @@ import { PDFDocument } from 'pdf-lib'
 import { strToU8, zipSync } from 'fflate'
 
 // Read the current view on each use because WASM allocation can grow memory.
-function memory(e: Engine) {
+export function memory(e: Engine) {
   return (e.pdfium as typeof e.pdfium & {HEAPU8: Uint8Array}).HEAPU8
 }
 let instance: Promise<Engine> | undefined
-async function load() {
+export async function load() {
   const { init } = await import('@embedpdf/pdfium')
   // Prefer the viewer asset. Static builds can also serve the package's local WASM.
   const response = await fetch('/pdfium.wasm').catch(() => null)
@@ -35,7 +35,7 @@ export function selection(input: string, count: number) {
   return [...result]
 }
 
-function textOf(e: Engine, page: number) {
+export function textOf(e: Engine, page: number) {
   const handle = e.FPDFText_LoadPage(page)
   if (!handle) throw Error('text')
   const heap = e.pdfium.wasmExports
@@ -53,9 +53,32 @@ function textOf(e: Engine, page: number) {
   } finally { e.FPDFText_ClosePage(handle) }
 }
 
-export type Filter = 'color' | 'gray' | 'mono' | 'contrast'
-export function filterPixels(data: Uint8ClampedArray, mode: Filter) {
+export type Filter = 'color' | 'gray' | 'mono' | 'contrast' | 'invert' | 'replace'
+type Replacement = {from:string; to:string; tolerance:number}
+function channels(color:string) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) throw Error('color')
+  return [1,3,5].map(i=>parseInt(color.slice(i,i+2),16))
+}
+export function filterPixels(data: Uint8ClampedArray, mode: Filter, replacement?:Replacement) {
   if (mode === 'color') return
+  if (mode === 'replace') {
+    if (!replacement) throw Error('color')
+    const {from,to,tolerance} = replacement
+    if (!Number.isInteger(tolerance) || tolerance < 0 || tolerance > 255) throw Error('color')
+    const [r,g,b] = channels(from), [red,green,blue] = channels(to)
+    for (let i=0; i<data.length; i+=4) {
+      if (Math.abs(data[i]-r) <= tolerance && Math.abs(data[i+1]-g) <= tolerance && Math.abs(data[i+2]-b) <= tolerance) {
+        data[i] = red; data[i+1] = green; data[i+2] = blue
+      }
+    }
+    return
+  }
+  if (mode === 'invert') {
+    for (let i=0; i<data.length; i+=4) {
+      data[i] = 255-data[i]; data[i+1] = 255-data[i+1]; data[i+2] = 255-data[i+2]
+    }
+    return
+  }
   for (let i = 0; i < data.length; i += 4) {
     const y = data[i] * .299 + data[i+1] * .587 + data[i+2] * .114
     data[i] = data[i+1] = data[i+2] = mode === 'mono' ? (y >= 170 ? 255 : 0) : mode === 'contrast' ? (y - 128) * 1.6 + 128 : y
@@ -76,7 +99,7 @@ function surface(w: number, h: number) {
   ctx.fillRect(0,0,w,h)
   return ctx
 }
-function render(e: Engine, page: number, w: number, h: number, filter: Filter) {
+function render(e: Engine, page: number, w: number, h: number, filter: Filter, replacement?:Replacement) {
   const ctx = surface(w,h)
   const bitmap = e.FPDFBitmap_Create(w,h,1)
   if (!bitmap) throw Error('limit')
@@ -87,7 +110,7 @@ function render(e: Engine, page: number, w: number, h: number, filter: Filter) {
     const offset = e.FPDFBitmap_GetBuffer(bitmap)
     const pixels = ctx.createImageData(w,h)
     pixels.data.set(memory(e).subarray(offset,offset+w*h*4))
-    filterPixels(pixels.data,filter)
+    filterPixels(pixels.data,filter,replacement)
     ctx.putImageData(pixels,0,0)
     return ctx.canvas
   } finally { e.FPDFBitmap_Destroy(bitmap) }
@@ -165,7 +188,7 @@ function inlinePage(data:Uint8Array, n:number, label:string, w:number, h:number)
 
 export type Options = {
   format:'txt'|'md'|'json'|'csv'|'xlsx'|'png'|'jpeg'|'webp'|'scan'|'html'
-  range:string; filter:Filter; dpi:number; long:boolean; pageLabel:string
+  range:string; filter:Filter; replacement?:Replacement; dpi:number; long:boolean; pageLabel:string
 }
 export async function convert(bytes: Uint8Array, opts: Options, progress: (done:number,total:number)=>void) {
   instance ??= load().catch(err => { instance = undefined; throw err })
@@ -220,7 +243,7 @@ export async function convert(bytes: Uint8Array, opts: Options, progress: (done:
           if (index % 10 === 0) await new Promise(resolve => setTimeout(resolve,0))
           continue
         }
-        const canvas = render(e,page,w,h,filter)
+        const canvas = render(e,page,w,h,filter,opts.replacement)
         try {
           if (combined) {
             combined.drawImage(canvas,Math.floor((combined.canvas.width-w)/2),top)

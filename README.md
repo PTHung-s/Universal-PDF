@@ -58,6 +58,6 @@ npm.cmd test
 npm.cmd run build
 ```
 
-On Windows 11, the standalone Next.js build and 34 Node tests passed. A clean Python 3.12 environment with PDFBox passed 379 tests and skipped six optional OCR and layout tests. A separate full run with the local OCR assets and layout libraries enabled passed 387 tests with no skips, including two additional tool contract cases. All 57 [benchmark operations](docs/pdf/PDF_BENCHMARKS.md) passed, including a synthetic 501-page document. These checks do not measure interactive browser performance.
+On Windows 11 the standalone Next.js build and 53 Node tests passed. A clean Python 3.12 environment with PDFBox passed 384 tests and skipped seven optional OCR and layout tests. A separate full run with the local OCR assets and layout libraries enabled passed 394 tests with no skips, including three additional tool contract cases. All 57 [benchmark operations](docs/pdf/PDF_BENCHMARKS.md) passed, including a synthetic 501-page document. These checks do not measure interactive browser performance.
 
 The [integration report](docs/pdf/PDF_TEST_REPORT.md) records earlier host tests. Browser interactions, live model inference, production isolation and commercial redistribution still require review. See [progress](docs/pdf/PDF_PROGRESS.md), [dependency audit](docs/pdf/LICENSE_AUDIT.md) and [third-party notices](docs/pdf/THIRD_PARTY_NOTICES.md).

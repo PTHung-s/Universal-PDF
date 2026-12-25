@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from .engine_models import Box, PageNumber, Params
+from .engine_models import Box, PageNumber, Pages, Params
 from .intel_ocr import verified
 
 
@@ -22,6 +22,15 @@ class OCR(Selection):
 
 class Searchable(OCR):
     """Add an invisible OCR layer to one scan-only page, preserving the other pages."""
+
+
+class OCRPages(Pages):
+    pages: list[PageNumber] = Field(min_length=1, max_length=8)
+    min_confidence: float = Field(default=0.5, ge=0, le=1)
+
+
+class SearchablePages(OCRPages):
+    """Add invisible OCR to 1–8 selected pages. Skip pages with existing text or no recognized lines."""
 
 
 class Complex(Selection):
@@ -48,6 +57,8 @@ if _ROOT.is_absolute() and verified(_ROOT) and _available(
 ):
     SCHEMAS['pdf.ocr'] = OCR
     WRITE_SCHEMAS['pdf.make_searchable'] = Searchable
+    SCHEMAS['pdf.ocr_pages'] = OCRPages
+    WRITE_SCHEMAS['pdf.make_searchable_pages'] = SearchablePages
 
 
 def execute(data: bytes, operation: str, params: dict) -> dict | bytes:
@@ -57,17 +68,37 @@ def execute(data: bytes, operation: str, params: dict) -> dict | bytes:
     args = model.model_validate(params)
     from .worker import inspect
     info = inspect(data)
-    if args.page > info['page_count']:
+    batch = isinstance(args, OCRPages)
+    pages = args.pages if batch else [args.page]
+    if max(pages) > info['page_count']:
         raise ValueError('page outside document')
     if isinstance(args, Complex):
         from .intel_layout import extract
         return extract(data, args.page, args.bbox)
-    write = isinstance(args, Searchable)
+    write = operation in WRITE_SCHEMAS
     if write and info['signed']:
         raise ValueError('signed_pdf')
-    from .intel_ocr import recognize
-    result = recognize(data, _ROOT, args.page, args.bbox, args.min_confidence, write)
-    if not write:
-        return result
+    from .intel_ocr import Models, recognize
+    models = Models(_ROOT)
+    if not batch:
+        result = recognize(data, models, args.page, args.bbox, args.min_confidence, write)
+        if result is None:
+            raise ValueError('page already contains text')
+        if not write:
+            return result
+        layers = [result]
+    else:
+        layers, report = [], []
+        for number in pages:
+            result = recognize(data, models, number, None, args.min_confidence, True)
+            if result is None:
+                report.append(dict(page=number, status='existing_text', text=''))
+            elif not result['elements']:
+                report.append(dict(page=number, status='no_text', text=''))
+            else:
+                report.append(dict(page=number, status='recognized', text=result['text']))
+                layers.append(result)
+        if not write:
+            return {'pages': report}
     from .intel_layer import overlay
-    return overlay(data, result)
+    return overlay(data, *layers)

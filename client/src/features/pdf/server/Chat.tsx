@@ -1,3 +1,5 @@
+import { RegionPicker } from './RegionPicker'
+import { toPdfBox, type PreviewPage, type Rect } from './region'
 import { useState } from 'react'
 import { Eye, Send, Sparkles } from 'lucide-react'
 import { action, input, primary } from './ToolForm'
@@ -7,15 +9,19 @@ type Proposal = Command & { label: string }
 export type Answer = { answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr'>; proposals: Proposal[] }
 type Exchange = Answer & { question: string; version: number }
 
-export function Chat({ t, version, pageCount, goTo, ask, review }: {
+export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
   t: Translate; version: number; pageCount: number; goTo: (page: number) => void
-  ask: (question: string, pages: number[], selection: boolean, receive: (answer: Answer) => void) => Promise<boolean | undefined>
+  renderPage: (page: number, receive: (result: PreviewPage) => void) => Promise<boolean | undefined>
+  ask: (question: string, pages: number[], selection: boolean, region: Rect | undefined, receive: (answer: Answer) => void) => Promise<boolean | undefined>
   review: (commands: Command[], label: string, dismissed?: () => void) => void
 }) {
   const [messages, setMessages] = useState<Exchange[]>([])
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState('1')
   const [selected, setSelected] = useState(false)
+  const [regional, setRegional] = useState(false)
+  const [image, setImage] = useState<PreviewPage>()
+  const [rect, setRect] = useState<Rect>([.1,.1,.9,.9])
   const [error, setError] = useState('')
   function dismiss(at: number, items: Proposal[]) {
     setMessages(rows => rows.map((row, index) => index !== at ? row : {
@@ -32,14 +38,23 @@ export function Chat({ t, version, pageCount, goTo, ask, review }: {
       let pages: number[]
       try { pages = pageList(scope, pageCount, invalid) } catch { return setError(invalid) }
       if (!pages.length || pages.length > 12) return setError(invalid)
-      if (await ask(question, pages, selected, answer => {
+      if (regional && (!image || pages.length !== 1 || rect[0]>=rect[2] || rect[1]>=rect[3])) return setError(t('Select a region first.', 'Hãy khoanh vùng trước.'))
+      const region = regional && image ? toPdfBox(image, rect) : undefined
+      if (await ask(question, pages, selected && !regional, region, answer => {
         setMessages(rows => [{ ...answer, question, version }, ...rows])
       })) setQuery('')
     }}>
       <label className="block font-medium">{t('Pages for AI', 'Trang gửi cho AI')} <span className="text-xs font-normal text-muted-foreground">· {t('up to 12', 'tối đa 12')}</span>
-        <input className={input} value={scope} required placeholder="1, 3-5" maxLength={100} onChange={e => setScope(e.target.value)} />
+        <input className={input} value={scope} required placeholder="1, 3-5" maxLength={100} onChange={e => { setScope(e.target.value); setImage(undefined) }} />
       </label>
-      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={selected} onChange={e => setSelected(e.target.checked)} />{t('Include selected text', 'Kèm văn bản đã chọn')}</label>
+      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={regional} onChange={e => setRegional(e.target.checked)} />{t('Ask about one region', 'Hỏi về một vùng trên trang')}</label>
+      {regional && (image ? <RegionPicker page={image} rect={rect} change={setRect} t={t} /> : <button type="button" className={action} onClick={() => {
+        const page = Number(scope.trim())
+        if (!/^\d+$/.test(scope.trim()) || page < 1 || page > pageCount) return setError(t('Enter one page number.', 'Nhập một số trang duy nhất.'))
+        setError('')
+        void renderPage(page, setImage)
+      }}>{t('Load page to select region', 'Tải trang để khoanh vùng')}</button>)}
+      <label className="flex items-center gap-2 text-xs"><input type="checkbox" disabled={regional} checked={selected && !regional} onChange={e => setSelected(e.target.checked)} />{t('Include selected text', 'Kèm văn bản đã chọn')}</label>
       <textarea aria-label={t('Question', 'Câu hỏi')} rows={3} className={input} maxLength={2000} required value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Summarize, explain or suggest edits…', 'Tóm tắt, giải thích hoặc đề xuất chỉnh sửa…')} />
       <p className="text-xs text-muted-foreground">{t('Your question and chosen content go to the configured AI provider. Review answers and edits before using them.', 'Câu hỏi và nội dung bạn chọn sẽ được gửi đến nhà cung cấp AI. Hãy kiểm tra câu trả lời và các chỉnh sửa.')}</p>
       {error && <p className="text-destructive" role="alert">{error}</p>}

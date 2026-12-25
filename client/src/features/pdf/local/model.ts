@@ -21,8 +21,12 @@
   text: ['Text', 'Văn bản'],
   image: ['Image', 'Hình ảnh'],
   link: ['Web link', 'Liên kết web'],
+  autoLink: ['Link detected URLs', 'Tạo liên kết từ URL'],
+  autoName: ['Name PDF from text', 'Đặt tên PDF theo văn bản'],
   shape: ['Shape', 'Hình vẽ'],
   metadata: ['Document info', 'Thông tin tài liệu'],
+  pageLabels: ['Page labels', 'Nhãn trang'],
+  initialView: ['Initial view', 'Chế độ xem khi mở'],
   fill: ['Fill field', 'Điền biểu mẫu'],
   flatten: ['Flatten forms', 'Làm phẳng biểu mẫu'],
 } as const
@@ -42,4 +46,4 @@ export type Info = {
   subject: string
   keywords: string
 }
-export type Result = { info: Info } | { bytes: Uint8Array; download?: 'zip' | 'pdf' } | { error: string }
+export type Result = { info: Info } | { bytes: Uint8Array; download?: 'zip' | 'pdf'; filename?: string; links?: number } | { error: string }

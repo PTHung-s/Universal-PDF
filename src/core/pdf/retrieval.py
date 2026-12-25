@@ -48,7 +48,13 @@ def excerpt(row, query, limit):
             'boxes': [box for _, _, box in chosen]}
 
 
-def select(rows, question='', selection=''):
+def select(rows, question='', selection='', region=None):
+    if region is not None:
+        # Filter before ranking without changing the revision's shared page index.
+        x, y, right, top = region
+        rows = [dict(row, chunks=[item for item in row['chunks']
+                                  if x <= item[1][0] and y <= item[1][1]
+                                  and right >= item[1][2] and top >= item[1][3]]) for row in rows]
     query = terms(question) | terms(selection[:3000])
     limit = min(6000, 18000 // len(rows))
     return [excerpt(row, query, limit) for row in rows]

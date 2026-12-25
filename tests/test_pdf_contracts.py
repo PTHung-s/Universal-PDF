@@ -10,7 +10,7 @@ from test_pdf_reading import fixture
 
 
 ADAPTERS = {name: adapter for adapter in (reading, formats, inspection, intelligence) for name in adapter.SCHEMAS}
-NAMES = sorted(set(ADAPTERS) | {'pdf.ocr', 'pdf.extract_complex'})
+NAMES = sorted(set(ADAPTERS) | {'pdf.ocr', 'pdf.ocr_pages', 'pdf.extract_complex'})
 
 
 @pytest.mark.parametrize('name', NAMES)
@@ -37,7 +37,7 @@ def sample():
 @pytest.mark.parametrize('name', sorted(ADAPTERS))
 def test_real_results(name, sample):
     data, other = sample
-    args = dict(format='rtf', page=1, start_page=1, end_page=2, query='Sample', other_base64=other, bbox=[20, 30, 380, 470])
+    args = dict(format='rtf', pages=[1], page=1, start_page=1, end_page=2, query='Sample', other_base64=other, bbox=[20, 30, 380, 470])
     adapter = ADAPTERS[name]
     params = {k: args[k] for k, field in adapter.SCHEMAS[name].model_fields.items() if field.is_required()}
     output = json.loads(json.dumps(adapter.execute(data, name, params), allow_nan=False))

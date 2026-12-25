@@ -94,6 +94,7 @@ const viNames: Record<string, string> = {
   insert_image: 'Chèn ảnh', insert_link: 'Chèn liên kết', add_watermark: 'Thêm hình mờ', add_page_numbers: 'Đánh số trang',
   replace_text: 'Thay thế văn bản', transform_content: 'Biến đổi nội dung', extract_complex: 'Trích xuất bố cục phức tạp',
   ocr: 'Nhận dạng văn bản (OCR)', make_searchable: 'Tạo lớp văn bản OCR', sync: 'Đồng bộ', upload: 'Tải lên',
+  ocr_pages: 'Xem kết quả OCR nhiều trang', make_searchable_pages: 'Tạo lớp văn bản OCR nhiều trang',
 }
 
 export function toolTitle(key: string, t: Translate) {

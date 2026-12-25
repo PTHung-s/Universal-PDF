@@ -6,11 +6,15 @@ Both optional capabilities default off. The platform registry imports `core.pdf.
 | --- | --- | --- |
 | `pdf.ocr` | `page`, optional `bbox`, optional `min_confidence` (0–1, default 0.5) | `page`, `bbox`, `rotation`, `engine`, `text`, `elements` with text, box and mean retained CTC character confidence |
 | `pdf.make_searchable` | Same as OCR | Complete PDF bytes with an invisible Unicode layer on the specified scan-only page |
+| `pdf.ocr_pages` | `pages` (1–8 unique page numbers), optional `min_confidence` | `pages` in request order, each with `page`, `status` and `text` |
+| `pdf.make_searchable_pages` | Same as `pdf.ocr_pages` | Complete PDF bytes with invisible layers on recognized pages only |
 | `pdf.extract_complex` | `page`, optional `bbox` | `page`, `bbox`, `engine`, `elements` in estimated reading order. Lines have `text`. Tables have `rows` and matching `cell_bboxes`, with nulls for missing cells. |
 
 `page` is a one-based integer. All boxes are absolute `[x0,y0,x1,y1]` in unrotated bottom-left PDF points, including origin offsets. Select inside the visible page. Each element has `page`, `bbox`, `type`, `element_id`, `source` and `reading_order`. Example read parameters are `{"page":2,"bbox":[35,180,370,255]}`. No paths, model options or URLs are accepted from callers.
 
-The write rejects signed inputs flagged by preflight, pages already containing text, and empty OCR. It rewrites the PDF using pikepdf and empty Type 3 glyphs with ToUnicode maps. No font file is embedded. Glyph advances are uniformly distributed within each line. Only apply to reviewed scans. This does not redact, sanitize, preserve signatures or certify PDF/A. Reads and writes reject encrypted input. Rendered annotations can contribute text to OCR.
+For a mixed document, review `pdf.ocr_pages` with `{"pages":[2,4,5],"min_confidence":0.6}`. A page with any PDFium text characters, including an earlier OCR layer, has status `existing_text` and skips inference. A page without retained lines has status `no_text`. Both return empty `text`. Only `recognized` rows include OCR text. Pass the same parameters to `pdf.make_searchable_pages` to repeat inference and apply those layers in one PDF rewrite. The PDF keeps its original page order. Batch operations cover full pages. For regions use single-page OCR.
+
+All page numbers are checked before inference. Writes reject signed inputs flagged by preflight. The single-page write rejects existing text and empty OCR. The batch write skips those pages and fails if no layer can be added. Other errors fail the entire operation. Worker time and memory limits still apply, so use smaller selections for dense scans. The writer uses pikepdf and empty Type 3 glyphs with ToUnicode maps. No font file is embedded. Glyph advances are uniformly distributed within each line. Only apply to reviewed scans. This does not redact, sanitize, preserve signatures or certify PDF/A. Reads and writes reject encrypted input. Rendered annotations can contribute text to OCR.
 
 ## Installation
 
@@ -37,4 +41,4 @@ This is a component selection record for local execution. No wheels, weights or 
 
 ## Synthetic verification
 
-From platform with the optional packages installed and variables above set, run `.venv/Scripts/python.exe -m pytest -q tests/test_pdf_intelligence.py`. Without configuration the integration cases skip. Check the skip count before treating a run as engine evidence. The tests generate scans, vector tables and text locally. They exercise page offsets, rotations, invisible Unicode extraction, unchanged rendered pixels, region filtering, column order, malformed parameters and disabled capabilities.
+From the project root with the optional packages installed and variables above set, run `.venv/Scripts/python.exe -m pytest -q tests/test_pdf_intelligence.py tests/test_pdf_ocr_pages.py`. Without configuration the integration cases skip. Check the skip count before treating a run as engine evidence. The tests generate scans, vector tables and text locally. They exercise page offsets, rotations, invisible Unicode extraction, unchanged rendered pixels, region filtering, column order, malformed parameters and disabled capabilities.

@@ -329,9 +329,195 @@ async function impose(
   return save(out)
 }
 
+function editPageLabels(doc: PDFDocument, selected: Set<number>, args: Job['args']) {
+  const start = Number(args.start)
+  const prefix = (args.prefix ?? '').normalize()
+  check(['D', 'R', 'r', 'A', 'a'].includes(args.style) && prefix.length <= 100)
+  check(Number.isInteger(start) && start >= 1 && start <= 10000)
+  const ctx = doc.context
+  const rules = new Map<number, PDFDict>([[0, ctx.obj({ S: 'D' })]])
+  const root = doc.catalog.lookup(key('PageLabels'))
+  // Existing number trees may have several levels. Avoid traversing cycles in damaged files.
+  if (root && selected.size < doc.getPageCount()) {
+    const pending = [root]
+    const seen = new Set<PDFDict>()
+    while (pending.length) {
+      const node = pending.pop()
+      check(node instanceof PDFDict && !seen.has(node))
+      seen.add(node)
+      const kids = node.lookupMaybe(key('Kids'), PDFArray)
+      if (kids) for (let i = 0; i < kids.size(); i++) pending.push(kids.lookup(i, PDFDict))
+      const nums = node.lookupMaybe(key('Nums'), PDFArray)
+      if (nums) for (let i = 0; i < nums.size(); i += 2)
+        rules.set(nums.lookup(i, PDFNumber).asNumber(), nums.lookup(i + 1, PDFDict))
+    }
+  }
+  const nums = ctx.obj([])
+  const label = ctx.obj({ S: args.style, P: PDFHexString.fromText(prefix) })
+  let previous = 0, next = start
+  for (let i = 0; i < doc.getPageCount(); i++) {
+    if (rules.has(i)) previous = i
+    const edited = selected.has(i)
+    if (edited) {
+      if (!selected.has(i - 1)) {
+        const rule = label.clone()
+        rule.set(key('St'), PDFNumber.of(next))
+        nums.push(PDFNumber.of(i))
+        nums.push(rule)
+      }
+      next++
+    } else if (rules.has(i) || selected.has(i - 1)) {
+      // Restore the original sequence after every edited range, including prefix-only labels.
+      const rule = rules.get(previous)!.clone()
+      if (rule.has(key('S'))) {
+        const first = rule.lookupMaybe(key('St'), PDFNumber)?.asNumber() ?? 1
+        rule.set(key('St'), PDFNumber.of(first + i - previous))
+      }
+      nums.push(PDFNumber.of(i))
+      nums.push(rule)
+    }
+  }
+  doc.catalog.set(key('PageLabels'), ctx.obj({ Nums: nums }))
+}
+
+function setInitialView(doc: PDFDocument, a: Job['args']) {
+  check(a.layout || a.mode || a.page, 'view')
+  if (a.layout) {
+    check(['SinglePage', 'OneColumn', 'TwoColumnLeft', 'TwoColumnRight', 'TwoPageLeft', 'TwoPageRight'].includes(a.layout))
+    doc.catalog.set(key('PageLayout'), key(a.layout))
+  }
+  if (a.mode) {
+    check(['UseNone', 'UseOutlines', 'UseThumbs', 'FullScreen', 'UseOC', 'UseAttachments'].includes(a.mode))
+    doc.catalog.set(key('PageMode'), key(a.mode))
+  }
+  if (a.page) {
+    const n = Number(a.page)
+    check(Number.isInteger(n) && n >= 1 && n <= doc.getPageCount(), 'range')
+    const ref = doc.getPage(n - 1).ref
+    check(['Fit', 'FitH', 'XYZ'].includes(a.zoom))
+    const dest = a.zoom === 'Fit' ? [ref, 'Fit'] : a.zoom === 'FitH' ? [ref, 'FitH', null] : [ref, 'XYZ', null, null, 1]
+    doc.catalog.set(key('OpenAction'), doc.context.obj(dest))
+  }
+}
+
+function addLink(p: PDFPage, url: URL, rect: number[]) {
+  check(['https:', 'http:'].includes(url.protocol), 'url')
+  const ctx = p.doc.context
+  const annotation = ctx.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: rect,
+    Border: [0, 0, 0],
+    A: {
+      Type: 'Action',
+      S: 'URI',
+      URI: PDFString.of(url.href.replaceAll('(', '%28').replaceAll(')', '%29').replaceAll('\\', '%5C')),
+    },
+  })
+  p.node.addAnnot(ctx.register(annotation))
+}
+
+function filenameFromText(text: string) {
+  for (const line of text.split('\n')) {
+    const cleaned = line.normalize().replace(/[\p{Cc}\p{Cf}<>:"/\\|?*]+/gu, ' ').replace(/\s+/g, ' ').trim()
+    // Even 60 four-byte code points leave room for the extension on byte-limited filesystems.
+    const stem = [...cleaned].slice(0, 60).join('').replace(/^[. ]+|[. ]+$/g, '').replace(/\.pdf$/i, '').replace(/[. ]+$/g, '')
+    if (!/\p{L}/u.test(stem) || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(\.|$)/i.test(stem)) continue
+    return `${stem}.pdf`
+  }
+}
+
+type Reader = Pick<typeof import('../convert/export'), 'load' | 'memory' | 'textOf'>
+type Engine = Awaited<ReturnType<Reader['load']>>
+
+function linkPage(e: Engine, memory: Reader['memory'], page: number, p: PDFPage) {
+  const text = e.FPDFText_LoadPage(page)
+  check(text)
+  const heap = e.pdfium.wasmExports
+  let web = 0, ptr = 0, added = 0
+  try {
+    web = e.FPDFLink_LoadWebLinks(text)
+    check(web)
+    const count = e.FPDFLink_CountWebLinks(web)
+    check(count <= 2000, 'limit')
+    if (!count) return 0
+    ptr = heap.malloc(8192)
+    check(ptr, 'limit')
+    const occupied = []
+    for (const ref of p.node.Annots()?.asArray() ?? []) {
+      const annot = p.doc.context.lookup(ref)
+      if (!(annot instanceof PDFDict)) continue
+      const rect = annot.lookup(key('Rect'))
+      if (rect instanceof PDFArray && rect.size() === 4) occupied.push(rect.asRectangle())
+    }
+    const decoder = new TextDecoder('utf-16le')
+    for (let i = 0; i < count; i++) {
+      const length = e.FPDFLink_GetURL(web, i, ptr, 4096)
+      if (length <= 1 || length >= 4096) continue
+      const raw = decoder.decode(memory(e).subarray(ptr, ptr + 2 * (length - 1)))
+      if (!/^https?:\/\//i.test(raw) || !URL.canParse(raw)) continue
+      const url = new URL(raw)
+      if (url.username || url.password) continue
+      const boxes = []
+      const n = e.FPDFLink_CountRects(web, i)
+      if (n < 1 || n > 64) continue
+      for (let j = 0; j < n; j++) {
+        if (!e.FPDFLink_GetRect(web, i, j, ptr, ptr + 8, ptr + 16, ptr + 24)) break
+        // PDFium returns unrotated user-space coordinates, also used by /Rect.
+        const [left, top, right, bottom] = new Float64Array(memory(e).buffer, ptr, 4)
+        if (!(left < right && bottom < top)) break
+        if (occupied.some(({ x, y, width, height }) =>
+          left < x + width && right > x && bottom < y + height && top > y)) break
+        boxes.push([left, bottom, right, top])
+      }
+      if (boxes.length !== n) continue
+      for (const box of boxes) addLink(p, url, box)
+      added++
+    }
+    return added
+  } finally {
+    if (ptr) heap.free(ptr)
+    if (web) e.FPDFLink_CloseWebLinks(web)
+    e.FPDFText_ClosePage(text)
+  }
+}
+
+async function processText(op: 'autoLink' | 'autoName', bytes: Uint8Array, doc: PDFDocument,
+  selected: Set<number>, { load, memory, textOf }: Reader): Promise<Result> {
+  const e = await load()
+  const heap = e.pdfium.wasmExports
+  const ptr = heap.malloc(bytes.length)
+  check(ptr, 'limit')
+  let handle = 0, links = 0
+  try {
+    memory(e).set(bytes, ptr)
+    handle = e.FPDF_LoadMemDocument(ptr, bytes.length, '')
+    check(handle && e.FPDF_GetPageCount(handle) === doc.getPageCount())
+    for (const i of selected) {
+      const page = e.FPDF_LoadPage(handle, i)
+      check(page)
+      try {
+        if (op === 'autoName') {
+          const filename = filenameFromText(textOf(e, page))
+          if (filename) return { bytes, download: 'pdf', filename }
+        } else {
+          links += linkPage(e, memory, page, doc.getPage(i))
+          check(links <= 20000, 'limit')
+        }
+      } finally { e.FPDF_ClosePage(page) }
+    }
+  } finally {
+    if (handle) e.FPDF_CloseDocument(handle)
+    heap.free(ptr)
+  }
+  check(links, op === 'autoName' ? 'noText' : 'noLinks')
+  return { bytes: await save(doc), links }
+}
+
 export async function execute(
   { op, bytes, args: a, files }: Job,
   readFont: () => Promise<Uint8Array>,
+  reader: () => Promise<Reader> = () => import('../convert/export'),
 ): Promise<Result> {
   const doc = await load(bytes),
     original = doc.getPages(),
@@ -346,7 +532,11 @@ export async function execute(
     doc.registerFontkit(fontkit)
     return doc.embedFont(await readFont(), { subset: true })
   }
-  if (op === 'metadata') {
+  if (op === 'initialView') {
+    setInitialView(doc, a)
+  } else if (op === 'pageLabels') {
+    editPageLabels(doc, new Set(pages(a.range || '', count)), a)
+  } else if (op === 'metadata') {
     doc.setTitle(a.title)
     doc.setAuthor(a.author)
     doc.setSubject(a.subject)
@@ -400,6 +590,7 @@ export async function execute(
   } else {
     const ids = pages(a.range || '', count),
       selected = new Set(ids)
+    if (op === 'autoLink' || op === 'autoName') return processText(op, bytes, doc, selected, await reader())
     const paper = (): [number, number] => [number('w', 10), number('h', 10)]
     if (
       [
@@ -565,20 +756,7 @@ export async function execute(
           check(x >= 0 && y >= 0 && x + width <= v.width + 0.01 && y + size <= v.height, 'bounds')
           p.drawText(text, { x, y, size, color, opacity, font: typeface })
           if (op === 'link') {
-            const url = new URL(a.url)
-            check(['https:', 'http:'].includes(url.protocol), 'url')
-            const annotation = doc.context.obj({
-              Type: 'Annot',
-              Subtype: 'Link',
-              Rect: v.rect(x, y - size * 0.25, width, size * 1.25),
-              Border: [0, 0, 0],
-              A: {
-                Type: 'Action',
-                S: 'URI',
-                URI: PDFString.of(url.href.replaceAll('(', '%28').replaceAll(')', '%29')),
-              },
-            })
-            p.node.addAnnot(doc.context.register(annotation))
+            addLink(p, new URL(a.url), v.rect(x, y - size * 0.25, width, size * 1.25))
           }
         } else {
           const x = number('x'),
