@@ -16,7 +16,25 @@ Windows 11 build 22631, Intel Core i7-11370H at 3.30 GHz, 15.7 GiB usable physic
 
 Each digital A4 page has 20 numbered lines of English and Vietnamese text with a page identifier. The synthetic scan embeds one 1240 × 1754 RGB image with 20 clean lines and no text layer. The 501-page case stresses page count with sparse, repetitive content. Dense graphics, noise, skew and large file sizes remain untested.
 
-## Standalone measurements
+## Saved index release
+
+The first run on the updated worker overlapped the optional parser suites. All 57 operations passed output checks, but timings varied widely. The three-page last-page read ranged from 2.652 to 12.165 seconds. The benchmark uses on-demand extraction and an in-memory cache. It does not measure the new SQLite queue.
+
+| Fixture | Pages | Inspect | Render first | Read last | Repeat read | Rotate | Index | Reuse |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bilingual | 3 | 877.648 | 3115.065 | 5835.254 | 0.106 | 1966.731 | 3257.620 | 0.751 |
+| Bilingual | 501 | 350.987 | 5332.529 | 1670.556 | 0.074 | 2053.946 | 1431.395 | 1.045 |
+| Image only | 1 | 277.986 | 2118.927 | 1898.439 | 0.079 | 1493.714 | N/A | N/A |
+
+A second run of 57 operations without concurrent parser tests passed the same output checks. Both tables report medians in milliseconds over three repetitions. On the 501-page fixture, rendering the first page took 2.076 seconds in the second run. This is still slower than the earlier standalone measurement. These runs cannot isolate the cause or predict browser latency.
+
+| Fixture | Pages | Inspect | Render first | Read last | Repeat read | Rotate | Index | Reuse |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bilingual | 3 | 536.299 | 1833.763 | 2084.260 | 0.103 | 1299.709 | 2245.686 | 0.699 |
+| Bilingual | 501 | 347.190 | 2076.363 | 1396.805 | 0.110 | 1731.157 | 2019.353 | 1.820 |
+| Image only | 1 | 675.595 | 1463.204 | 1832.645 | 0.058 | 1493.697 | N/A | N/A |
+
+## Earlier standalone measurements
 
 The independent installation completed 57 timed operations and all output checks. The same synthetic inputs were generated again using fontTools 4.69.1. Other tests and a client build shared this machine. The medians below are milliseconds across three runs. Only two pages were indexed, regardless of document size.
 
