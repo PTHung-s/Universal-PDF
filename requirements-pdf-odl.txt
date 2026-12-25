@@ -1,0 +1,3 @@
+# Optional native CLI only. See docs/pdf/ODL.md for licensing and setup.
+--only-binary=:all:
+opendataloader-pdf==2.7.0 --hash=sha256:c31e0d89fd582176d63e20447d64275cca66fe1b17749b13735cd46cb087ae3d

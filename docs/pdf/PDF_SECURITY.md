@@ -1,5 +1,7 @@
 # PDF workspace security boundaries
 
+[Explicit page indexing](INDEX_JOBS.md) stores sensitive extracted content in the local database. Protect database copies and backups. [Signature integrity](SIGNATURES.md) does not establish signer identity. [Archival conversion](ARCHIVAL.md) requires affirmative consent to possible data loss.
+
 Treat documents, extracted text, rendered links, model output and conversion results as untrusted. Use synthetic files for release checks. Review these controls before enabling the [server routes](../../src/api/pdf_workspace.py).
 
 ## Access and retention

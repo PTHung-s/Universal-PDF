@@ -1,5 +1,7 @@
 # PDF workspace HTTP API
 
+See [index requests and cancellation](INDEX_JOBS.md) for saved page text. Tools include [archival validation and conversion](ARCHIVAL.md), [signature integrity](SIGNATURES.md) and [occurrence selection](PDFBOX.md). The worker rejects commands after archival conversion with `pdfa_must_be_last`.
+
 The [FastAPI router](../../src/api/pdf_workspace.py) mounts at `/api/pdf/documents` in the local service. Use `Authorization: Bearer <UNIVERSAL_PDF_TOKEN>` with the configured secret. Everyone with the token has access to the same personal workspace. Keep the returned document UUID. The collection returns only live heads for the current owner. All paths below are relative to this base.
 
 | Method and path | Input | Success |

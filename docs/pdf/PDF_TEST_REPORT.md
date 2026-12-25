@@ -2,7 +2,13 @@
 
 Tested on Windows 11 with Python 3.12, JDK 17, Node 24 and Next.js 16.1.1. Files were generated locally. The browser UI and public infrastructure remain unqualified. Run from the repository root after [setup](PDF_DEPLOYMENT.md). Use a disposable database and test credentials only.
 
-## Standalone follow-up
+## Saved indexes and archival tools
+
+The OCR and layout environment passed `pip check` and 424 pytest cases with one AnyIO deprecation warning. Seven cases skipped because optional parsers were disabled. Separate runs of `tests/test_pdf_docling.py` and `tests/test_pdf_odl.py` with the respective flags passed seven cases each, including those skips. Counts overlap. The client passed 53 Node tests, standalone TypeScript checking and the Next.js Webpack build. Browser interaction and live model inference remain unverified.
+
+The suite covers SQLite upgrade and rollback, checkpoint restart, cancellation, quotas, revision invalidation, signature integrity and tampering, archived output validation and rejection of trailing edits. Discovery with OCR and layout returned 103 worker tools plus three history models covering the 59 requested names. Name coverage alone does not establish feature parity.
+
+## Earlier standalone baseline
 
 | Check | Observed result |
 | --- | --- |

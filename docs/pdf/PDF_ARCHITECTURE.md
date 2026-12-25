@@ -1,5 +1,7 @@
 # PDF workspace architecture
 
+Standalone startup runs one [index consumer](INDEX_JOBS.md) alongside foreground work. An explicit request persists derived text and geometry tied to one revision. Other tool invocations remain request-scoped.
+
 PDF Studio runs at `/{locale}/pdf`. A user can work on a browser copy, then explicitly sync a snapshot for server processing. This workspace has its own revision store, separate from library ingestion and note collaboration.
 
 ```mermaid

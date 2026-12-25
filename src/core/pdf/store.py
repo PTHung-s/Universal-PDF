@@ -14,7 +14,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, update
 
 from db.models import User, storage_dir as _root
-from db.models.pdf import PdfDocument as Document
+from db.models.pdf import PdfDocument as Document, PdfIndex
 from db.models.pdf import PdfRevision as Revision
 
 MAX_BYTES = 32 * 1024**2
@@ -156,6 +156,8 @@ def _append(db, doc, data, operation, command_id=None, request_hash=None):
         if db.scalar(select(func.count()).select_from(Document).where(*owned)) >= MAX_DOCUMENTS:
             raise HTTPException(413, "PDF document limit reached")
         db.add(doc)
+    else:
+        db.query(PdfIndex).filter_by(document_id=doc.id).delete(synchronize_session=False)
     doc.version += 1
     doc.expires_at = now + TTL
     db.flush()
@@ -223,6 +225,7 @@ def commit(
 
 
 def _remove(db, doc):
+    db.query(PdfIndex).filter_by(document_id=doc.id).delete(synchronize_session=False)
     revisions = db.query(Revision).filter_by(document_id=doc.id)
     paths = [_path(doc.user_id, blob) for (blob,) in revisions.with_entities(Revision.blob)]
     revisions.delete(synchronize_session=False)

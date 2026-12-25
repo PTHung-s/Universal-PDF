@@ -83,6 +83,8 @@ def process(job, data):
         with pdfium.PdfDocument(before) as doc:
             return compare_bytes(before, doc, after, options, 'visual_diff')
     write = job['kind'] == 'preview'
+    if write and any(c['operation'] == 'pdf.convert_pdfa' for c in job['commands'][:-1]):
+        raise ValueError('pdfa_must_be_last')
     if write and job['commands'][0]['operation'] not in {'pdf.create', 'pdf.repair', 'pdf.decrypt'}:
         if inspect(data)['signed']:
             raise ValueError('signed_document')
@@ -124,7 +126,7 @@ def main():
                     raise ValueError('output_limit')
                 output = b'J' + payload
     except Exception as exc:
-        allowed = {'signed_document', 'encrypted_pdf', 'page_limit', 'invalid_pdf', 'output_limit', 'unsupported_operation'}
+        allowed = {'pdfa_must_be_last', 'pdfa_validation_failed', 'pdfa_unavailable', 'signed_document', 'encrypted_pdf', 'page_limit', 'invalid_pdf', 'output_limit', 'unsupported_operation'}
         code = str(exc) if isinstance(exc, ValueError) and str(exc) in allowed else 'pdf_processing_failed'
         output = b'E' + code.encode()
     sys.stdout.buffer.write(output)

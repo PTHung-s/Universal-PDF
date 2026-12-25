@@ -1,0 +1,250 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "opendataloader-pdf",
+      "version": "2.7.0",
+      "purl": "pkg:pypi/opendataloader-pdf@2.7.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c31e0d89fd582176d63e20447d64275cca66fe1b17749b13735cd46cb087ae3d"
+        }
+      ],
+      "components": [
+        {
+          "type": "file",
+          "name": "opendataloader-pdf-cli.jar",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "69c9a63964fee62f4894c09d8016126dadcfbf09d6e09799c8f14a31f630b08e"
+            }
+          ],
+          "components": [
+            {
+              "type": "library",
+              "group": "com.fasterxml.jackson.core",
+              "name": "jackson-annotations",
+              "version": "2.22",
+              "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22"
+            },
+            {
+              "type": "library",
+              "group": "com.fasterxml.jackson.core",
+              "name": "jackson-core",
+              "version": "2.22.4",
+              "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4"
+            },
+            {
+              "type": "library",
+              "group": "com.fasterxml.jackson.core",
+              "name": "jackson-databind",
+              "version": "2.22.4",
+              "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4"
+            },
+            {
+              "type": "library",
+              "group": "com.github.jai-imageio",
+              "name": "jai-imageio-core",
+              "version": "1.4.0",
+              "purl": "pkg:maven/com.github.jai-imageio/jai-imageio-core@1.4.0"
+            },
+            {
+              "type": "library",
+              "group": "com.github.jai-imageio",
+              "name": "jai-imageio-jpeg2000",
+              "version": "1.3.0",
+              "purl": "pkg:maven/com.github.jai-imageio/jai-imageio-jpeg2000@1.3.0"
+            },
+            {
+              "type": "library",
+              "group": "com.sun.istack",
+              "name": "istack-commons-runtime",
+              "version": "3.0.5",
+              "purl": "pkg:maven/com.sun.istack/istack-commons-runtime@3.0.5"
+            },
+            {
+              "type": "library",
+              "group": "com.sun.xml.bind",
+              "name": "jaxb-core",
+              "version": "2.3.0.1",
+              "purl": "pkg:maven/com.sun.xml.bind/jaxb-core@2.3.0.1"
+            },
+            {
+              "type": "library",
+              "group": "com.sun.xml.bind",
+              "name": "jaxb-impl",
+              "version": "2.3.2",
+              "purl": "pkg:maven/com.sun.xml.bind/jaxb-impl@2.3.2"
+            },
+            {
+              "type": "library",
+              "group": "commons-cli",
+              "name": "commons-cli",
+              "version": "1.11.0",
+              "purl": "pkg:maven/commons-cli/commons-cli@1.11.0"
+            },
+            {
+              "type": "library",
+              "group": "commons-logging",
+              "name": "commons-logging",
+              "version": "1.3.4",
+              "purl": "pkg:maven/commons-logging/commons-logging@1.3.4"
+            },
+            {
+              "type": "library",
+              "group": "javax.activation",
+              "name": "javax.activation-api",
+              "version": "1.2.0",
+              "purl": "pkg:maven/javax.activation/javax.activation-api@1.2.0"
+            },
+            {
+              "type": "library",
+              "group": "javax.xml.bind",
+              "name": "jaxb-api",
+              "version": "2.4.0-b180830.0359",
+              "purl": "pkg:maven/javax.xml.bind/jaxb-api@2.4.0-b180830.0359"
+            },
+            {
+              "type": "library",
+              "group": "org.apache.pdfbox",
+              "name": "fontbox",
+              "version": "3.0.4",
+              "purl": "pkg:maven/org.apache.pdfbox/fontbox@3.0.4"
+            },
+            {
+              "type": "library",
+              "group": "org.apache.pdfbox",
+              "name": "jbig2-imageio",
+              "version": "3.0.3",
+              "purl": "pkg:maven/org.apache.pdfbox/jbig2-imageio@3.0.3"
+            },
+            {
+              "type": "library",
+              "group": "org.apache.pdfbox",
+              "name": "pdfbox-io",
+              "version": "3.0.4",
+              "purl": "pkg:maven/org.apache.pdfbox/pdfbox-io@3.0.4"
+            },
+            {
+              "type": "library",
+              "group": "org.apache.pdfbox",
+              "name": "pdfbox",
+              "version": "3.0.4",
+              "purl": "pkg:maven/org.apache.pdfbox/pdfbox@3.0.4"
+            },
+            {
+              "type": "library",
+              "group": "org.glassfish.jaxb",
+              "name": "jaxb-core",
+              "version": "2.3.0.1",
+              "purl": "pkg:maven/org.glassfish.jaxb/jaxb-core@2.3.0.1"
+            },
+            {
+              "type": "library",
+              "group": "org.glassfish.jaxb",
+              "name": "jaxb-runtime",
+              "version": "2.3.2",
+              "purl": "pkg:maven/org.glassfish.jaxb/jaxb-runtime@2.3.2"
+            },
+            {
+              "type": "library",
+              "group": "org.glassfish.jaxb",
+              "name": "txw2",
+              "version": "2.3.0.1",
+              "purl": "pkg:maven/org.glassfish.jaxb/txw2@2.3.0.1"
+            },
+            {
+              "type": "library",
+              "group": "org.jetbrains",
+              "name": "annotations",
+              "version": "13.0",
+              "purl": "pkg:maven/org.jetbrains/annotations@13.0"
+            },
+            {
+              "type": "library",
+              "group": "org.opendataloader",
+              "name": "opendataloader-pdf-cli",
+              "version": "2.7.0",
+              "purl": "pkg:maven/org.opendataloader/opendataloader-pdf-cli@2.7.0"
+            },
+            {
+              "type": "library",
+              "group": "org.opendataloader",
+              "name": "opendataloader-pdf-core",
+              "version": "2.7.0",
+              "purl": "pkg:maven/org.opendataloader/opendataloader-pdf-core@2.7.0"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "core",
+              "version": "1.31.61",
+              "purl": "pkg:maven/org.verapdf/core@1.31.61"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "metadata-fixer",
+              "version": "1.31.250",
+              "purl": "pkg:maven/org.verapdf/metadata-fixer@1.31.250"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "parser",
+              "version": "1.31.77",
+              "purl": "pkg:maven/org.verapdf/parser@1.31.77"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "pdf-model",
+              "version": "1.31.15",
+              "purl": "pkg:maven/org.verapdf/pdf-model@1.31.15"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "validation-model",
+              "version": "1.31.250",
+              "purl": "pkg:maven/org.verapdf/validation-model@1.31.250"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "verapdf-xmp-core",
+              "version": "1.31.61",
+              "purl": "pkg:maven/org.verapdf/verapdf-xmp-core@1.31.61"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "wcag-algorithms",
+              "version": "1.31.53",
+              "purl": "pkg:maven/org.verapdf/wcag-algorithms@1.31.53"
+            },
+            {
+              "type": "library",
+              "group": "org.verapdf",
+              "name": "wcag-validation",
+              "version": "1.31.250",
+              "purl": "pkg:maven/org.verapdf/wcag-validation@1.31.250"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from core.auth import get_current_active_user
-from core.pdf import MAX_BYTES, MAX_PAGES, assistant, history_tools, registry, runner, store
+from core.pdf import MAX_BYTES, MAX_PAGES, assistant, history_tools, index_jobs, registry, runner, store
 from core.pdf.engine_models import Box, Create
 from core.ratelimit import limiter
 from db.models import User, get_db
@@ -299,6 +299,30 @@ async def preview(doc_id: UUID, request: Request, body: Preview, user: Owner, db
     return Response(result, media_type='application/pdf', headers=PDF_HEADERS)
 
 
+@router.post('/{doc_id}/index', status_code=202)
+async def build_index(doc_id: UUID, request: Request, body: index_jobs.IndexRequest, user: Owner, db: Db):
+    job = await run_in_threadpool(index_jobs.enqueue, db, user.id, str(doc_id), body)
+    request.app.state.index_queue.wake.set()
+    return job
+
+
+@router.get('/{doc_id}/index')
+def index_status(doc_id: UUID, user: Owner, db: Db):
+    doc = store._document(db, user.id, str(doc_id))
+    return index_jobs.public(index_jobs.lookup(db, user.id, doc.id, doc.version))
+
+
+@router.delete('/{doc_id}/index')
+def clear_index(doc_id: UUID, user: Owner, db: Db, job_id: UUID, expected_version: Version):
+    index_jobs.remove(db, user.id, str(doc_id), expected_version, str(job_id))
+
+
+@router.get('/{doc_id}/index/text')
+def index_text(doc_id: UUID, user: Owner, db: Db, job_id: UUID, expected_version: Version):
+    rows = index_jobs.evidence(db, user.id, str(doc_id), expected_version, str(job_id))
+    return {'text': '\n\f\n'.join('\n'.join(chunk[2] for chunk in row['chunks']) for row in rows)}
+
+
 @router.post('/{doc_id}/ask')
 async def ask(doc_id: UUID, request: Request, body: Question, user: Owner, db: Db):
     owner, doc = user.id, str(doc_id)
@@ -308,7 +332,10 @@ async def ask(doc_id: UUID, request: Request, body: Question, user: Owner, db: D
     if not limiter.allow(('pdf-ai', owner), 6, 60):
         raise HTTPException(429, 'assistant_rate_limit')
     pages = list(dict.fromkeys(body.pages))
-    context = await runner.evidence(request, owner, data, doc, meta['sha256'], pages, body.question, body.selection, body.region)
+    indexed = await run_in_threadpool(index_jobs.evidence, db, owner, doc, body.expected_version)
+    await run_in_threadpool(db.rollback)
+    context = await runner.evidence(request, owner, data, doc, meta['sha256'], pages, body.question,
+                                    body.selection, body.region, indexed)
     texts = {row['page']: row['text'] for row in context['pages']}
     if body.region is not None and not any(texts.values()):
         raise HTTPException(422, 'empty_region')

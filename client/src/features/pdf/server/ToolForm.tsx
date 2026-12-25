@@ -21,7 +21,8 @@ const viLabels: Record<string, string> = {
   thickness: 'Độ dày', scale: 'Tỉ lệ', case_sensitive: 'Phân biệt hoa thường', whole_word: 'Nguyên từ',
   documents: 'PDF cần ghép', other_base64: 'PDF đối chiếu', image_base64: 'Ảnh', regions: 'Các vùng',
   include_data: 'Kèm dữ liệu ảnh', prefix: 'Tiền tố', min_confidence: 'Độ tin cậy tối thiểu',
-  old_text: 'Văn bản cũ', new_text: 'Văn bản mới', name: 'Tên', fields: 'Các trường', rect: 'Vùng', start: 'Bắt đầu', end: 'Kết thúc',
+  profile: 'Chuẩn PDF/A', accept_data_loss: 'Tôi đồng ý rằng bản chuyển đổi có thể mất dữ liệu',
+  occurrence: 'Lần xuất hiện (từ 1)', old_text: 'Văn bản cũ', new_text: 'Văn bản mới', name: 'Tên', fields: 'Các trường', rect: 'Vùng', start: 'Bắt đầu', end: 'Kết thúc',
 }
 
 function fieldLabel(key: string, field: Schema, t: Translate) {
@@ -44,6 +45,10 @@ function Field({ name, schema, root, required, t }: {
   const value = field.default
   const common = { name, required, className: input, defaultValue: String(value ?? '') }
   const numeric = isNumber(field.type)
+  if (name === 'accept_data_loss') return <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+    <input className="mt-1" type="checkbox" name={name} required value="true" />
+    {t('I accept that PDF/A conversion may remove metadata, hidden annotations, scripts and presentation settings. Keep the original.', 'Tôi đồng ý chuyển sang PDF/A dù có thể mất siêu dữ liệu, ghi chú ẩn, tập lệnh và thiết lập trình chiếu. Hãy giữ bản gốc.')}
+  </label>
   const choices = field.type === 'boolean' ? [true, false] : field.enum
   const structured = field.type === 'object' || field.type === 'array'
   const hint = field.description || (name === 'bbox' ? 'x₁, y₁, x₂, y₂ (pt)' : '')

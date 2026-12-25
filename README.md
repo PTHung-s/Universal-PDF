@@ -9,6 +9,7 @@ A Vietnamese and English PDF workspace for personal use. Open a PDF in your brow
 | Convert | Import images, DOCX body text and EPUB chapters. Export page images or offline HTML |
 | Review | Annotate, reply, set review status, mark calibrated measurements, exchange flat form values |
 | Protect | Preview changes, inspect hidden content, redact by raster reconstruction, restore saved versions |
+| Local tools | [PDF/A validation and conversion](docs/pdf/ARCHIVAL.md), [signature integrity](docs/pdf/SIGNATURES.md), [substring replacement](docs/pdf/PDFBOX.md), [saved page indexes](docs/pdf/INDEX_JOBS.md) |
 | Ask | Choose pages, reuse extracted text and review suggested edits with an optional local model |
 
 See the [capability matrix](docs/pdf/PDF_CAPABILITY_MATRIX.md) for limits. The [architecture](docs/pdf/PDF_ARCHITECTURE.md) describes which operations use a server. Originals and old revisions can retain sensitive information after edits. Signature markers do not verify a signer's identity.

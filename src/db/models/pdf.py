@@ -1,6 +1,6 @@
 """Private PDF workspaces and immutable revision receipts."""
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, LargeBinary, Column, DateTime, ForeignKey, Integer, String, UniqueConstraint
 
 from db.models._base import Base
 
@@ -29,4 +29,19 @@ class PdfRevision(Base):
     created_at = Column(DateTime, nullable=False)
 
 
-PDF_TABLES = (PdfDocument.__table__, PdfRevision.__table__)
+class PdfIndex(Base):
+    """One replaceable job per document. Only committed checkpoints are visible."""
+    __tablename__ = 'pdf_indexes'
+
+    document_id = Column(String(36), ForeignKey('pdf_documents.id', ondelete='CASCADE'), primary_key=True)
+    id = Column(String(36), nullable=False, unique=True)
+    version = Column(Integer, nullable=False)
+    pages = Column(JSON, nullable=False)
+    ocr = Column(Boolean, nullable=False)
+    status = Column(String(16), nullable=False)
+    completed = Column(Integer, nullable=False, default=0)
+    payload = Column(LargeBinary, nullable=False, default=b'[]')
+    created_at = Column(DateTime, nullable=False)
+
+
+PDF_TABLES = (PdfDocument.__table__, PdfRevision.__table__, PdfIndex.__table__)

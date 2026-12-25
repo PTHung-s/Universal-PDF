@@ -10,6 +10,7 @@ import type { PreviewPage } from './region'
 import { Chat, type Answer } from './Chat'
 import { comparisonReport, type Comparison } from './comparison'
 import { Result } from './Result'
+import { IndexJob } from './IndexJob'
 import { saveFile, toolTitle, type Command, type Tool, type Translate } from './schema'
 
 export type Resume = { document: DocumentInfo; catalog: Catalog }
@@ -39,7 +40,19 @@ function errorText(error: unknown, t: Translate) {
   if (!isAxiosError(error)) return error instanceof Error ? error.message : retry
   const response = error.response
   if (!response) return retry
+  let body = response.data
+  if (body instanceof ArrayBuffer) {
+    try { body = JSON.parse(new TextDecoder().decode(body)) } catch { body = null }
+  }
+  const detail = body?.detail ?? body?.message
+  if (detail === 'pdfa_must_be_last') return t('Move PDF/A conversion to the last step.', 'Hãy chuyển sang PDF/A ở bước cuối cùng.')
+  if (detail === 'pdfa_validation_failed') return t('The converted PDF failed validation. No output was saved.', 'Bản chuyển đổi không đạt chuẩn PDF/A. Chưa lưu kết quả.')
+  if (detail === 'pdfa_unavailable') return t('PDF/A conversion is unavailable.', 'Hiện chưa thể chuyển sang PDF/A.')
+  if (detail === 'signed_document') return t('Editing could invalidate a digital signature. Use an unsigned copy.', 'Chỉnh sửa có thể làm mất hiệu lực chữ ký số. Hãy dùng bản chưa ký.')
   if (response.status === 401) return t('Enter a valid access token.', 'Hãy nhập mã truy cập hợp lệ.')
+  if (response.data?.detail === 'index_not_found') return t('Index deleted. Reopen the index to refresh.', 'Chỉ mục đã bị xóa. Mở lại phần Chỉ mục tài liệu để cập nhật.')
+  if (response.data?.detail === 'remove_existing_index') return t('Delete the existing index first.', 'Hãy xóa chỉ mục hiện có trước.')
+  if (response.data?.detail === 'index_not_ready') return t('Index is not ready.', 'Chỉ mục chưa sẵn sàng.')
   if (response.status === 404) return t('PDF service disabled or copy expired. Check with your administrator or upload a fresh copy.', 'Dịch vụ PDF chưa bật hoặc bản sao đã hết hạn. Liên hệ quản trị viên hoặc tải bản mới lên.')
   if (response.status === 409) return t('Server version changed. Refresh history before syncing.', 'Phiên bản trên máy chủ đã thay đổi. Làm mới lịch sử trước khi đồng bộ.')
   if (response.status === 413) return t('Limit PDFs to 32 MiB and tool attachments to 3 MB.', 'Giới hạn PDF ở 32 MiB và tệp đính kèm ở 3 MB.')
@@ -47,11 +60,6 @@ function errorText(error: unknown, t: Translate) {
   if (response.status === 422) return t('Check the PDF, page range and tool values. Unlock encrypted files first.', 'Kiểm tra PDF, khoảng trang và thông số công cụ. Mở khóa tệp đã mã hóa trước.')
   if (response.status === 502 || response.status === 503) return t('Service unavailable. Try again later or contact your administrator.', 'Dịch vụ chưa sẵn sàng. Thử lại sau hoặc liên hệ quản trị viên.')
   if (response.status === 429) return t('Too many requests. Try again shortly.', 'Quá nhiều yêu cầu. Hãy thử lại sau.')
-  let body = response.data
-  if (body instanceof ArrayBuffer) {
-    try { body = JSON.parse(new TextDecoder().decode(body)) } catch { body = null }
-  }
-  const detail = body?.detail ?? body?.message
   const message = typeof detail === 'string' ? detail : Array.isArray(detail) ? detail.map(item => item?.msg).join(', ') : detail?.message
   return `${response.status} · ${typeof message === 'string' && message ? message.slice(0, 500) : t('Check the input or try again later.', 'Kiểm tra dữ liệu hoặc thử lại sau.')}`
 }
@@ -96,8 +104,8 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
       return true
     } catch (e) {
       const message = controller.signal.aborted ? t('Request cancelled.', 'Đã hủy yêu cầu.') : errorText(e, t)
-      if (isAxiosError(e) && e.response?.status === 409) setSynced(undefined)
-      if (doc && isAxiosError(e) && e.response?.status === 404) setMissing(true)
+      if (isAxiosError(e) && e.response?.status === 409 && !['remove_existing_index', 'index_not_ready'].includes(e.response.data?.detail)) setSynced(undefined)
+      if (doc && isAxiosError(e) && e.response?.status === 404 && e.response.data?.detail !== 'index_not_found') setMissing(true)
       setError(message)
       if (propagate) throw new Error(message)
       return false
@@ -282,6 +290,8 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
             </div>)}
           </> : stale ? <p className="text-muted-foreground">{changed}</p> : !catalog && <button className={action} onClick={() => void run(loading, signal => loadCatalog(doc, signal))}><RefreshCw size={15} />{t('Retry loading tools', 'Tải lại công cụ')}</button>}
           {catalog && !stale && <div hidden={tab !== 'tools'} key={doc.version}>
+            <IndexJob key={`${doc.id}-${doc.version}`} url={`${endpoint(doc)}/index`} version={doc.version}
+              pageCount={doc.page_count} t={t} run={run} errorText={errorText} />
             <ToolForm t={t} tools={catalog.tools} pageCount={doc.page_count} reset={() => setResult(undefined)} submit={(tool, params) => {
               const command = { operation: tool.name, params }
               setResult(undefined)

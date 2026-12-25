@@ -116,8 +116,7 @@ def test_restart_and_concurrency():
         assert [pages(data)[0].extract_text() for data in pool.map(insert, labels)] == labels
 
 
-def test_standard_font_replacement_and_render():
-    import pypdfium2 as pdfium
+def standard_text(stream):
     from pypdf.generic import DecodedStreamObject
 
     writer = PdfWriter()
@@ -127,11 +126,18 @@ def test_standard_font_replacement_and_render():
     page[NameObject("/Resources")] = DictionaryObject({
         NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})})
     content = DecodedStreamObject()
-    content.set_data(b"BT /F1 18 Tf 10 80 Td (Previous label) Tj ET")
+    content.set_data(stream)
     page[NameObject("/Contents")] = writer._add_object(content)
     buf = io.BytesIO()
     writer.write(buf)
-    data = box.execute(buf.getvalue(), "pdf.replace_text", dict(page=1, old_text="Previous label", new_text="New"))
+    return buf.getvalue()
+
+
+def test_standard_font_replacement_and_render():
+    import pypdfium2 as pdfium
+
+    original = standard_text(b"BT /F1 18 Tf 10 80 Td (Previous label) Tj ET")
+    data = box.execute(original, "pdf.replace_text", dict(page=1, old_text="Previous label", new_text="New"))
     assert b"Previous" not in pages(data)[0].get_contents().get_data()
     with pdfium.PdfDocument(data) as doc:
         page = doc[0]
@@ -149,3 +155,51 @@ def test_missing_build_and_timeout(monkeypatch):
         with pytest.raises(RuntimeError):
             insert("deadline")
     assert pages(insert("recovered"))[0].extract_text() == "recovered"
+
+
+
+def rendered_changes(original, changed):
+    import pypdfium2 as pdfium
+    from PIL import ImageChops
+
+    def render(data):
+        with pdfium.PdfDocument(data) as doc:
+            return doc[0].render(scale=2).to_pil().convert('L')
+
+    diff = ImageChops.difference(render(original), render(changed))
+    assert diff.getbbox() is not None
+    return tuple(coord / 2 for coord in diff.getbbox())
+
+
+def test_substring_repeated_placements_and_following_text():
+    original = standard_text(b'BT /F1 18 Tf 10 80 Td (Wide Wide tail) Tj ( end) Tj ET '
+                             b'BT /F1 18 Tf 10 150 Td [(head ) -150 (Wide tail)] TJ ET')
+    args = dict(page=1, old_text='Wide', new_text='X')
+    for extra in [{}, {'occurrence': 4}, {'occurrence': 0}, {'occurrence': True},
+                  {'occurrence': 1, 'new_text': 'WWWW'}]:
+        with pytest.raises(ValueError):
+            box.execute(original, 'pdf.replace_text', args | extra)
+    second = box.execute(original, 'pdf.replace_text', args | {'occurrence': 2})
+    text = pages(second)[0].extract_text()
+    assert text.count('Wide') == 2 and text.count('X') == 1 and 'tail end' in text
+    left, top, right, bottom = rendered_changes(original, second)
+    assert 55 <= left < right <= 98 and 100 <= top < bottom <= 125
+    third = box.execute(second, 'pdf.replace_text', args | {'occurrence': 2})
+    left, top, right, bottom = rendered_changes(second, third)
+    assert 55 <= left < right <= 104 and 30 <= top < bottom <= 55
+    assert pages(third)[0].extract_text().count('Wide') == 1
+
+
+def test_unique_unicode_substring_preserves_neighbors_on_rotated_page():
+    original = insert('Xin chào Việt Nam')
+    changed = box.execute(original, 'pdf.replace_text', dict(page=1, old_text='chào', new_text='Đỗ'))
+    assert pages(changed)[0].extract_text().split() == ['Xin', 'Đỗ', 'Việt', 'Nam']
+    left, top, right, bottom = rendered_changes(original, changed)
+    assert 5 <= left < right <= 25 and 24 <= top < bottom <= 57
+
+
+def test_reject_partial_layout_and_overlapping_ambiguity():
+    args = dict(page=1, old_text='aa', new_text='b')
+    for stream in [b'(aaa) Tj', b'[(a) 50 (a)] TJ', b'2 Tc (aa) Tj', b'(aa) Tj (aa) Tj']:
+        with pytest.raises(ValueError):
+            box.execute(standard_text(b'BT /F1 18 Tf 10 80 Td ' + stream + b' ET'), 'pdf.replace_text', args)

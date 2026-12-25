@@ -191,6 +191,12 @@ _CONTRACTS['pdf.export'] = (
 
 def describe(name: str) -> tuple[str, dict]:
     """Return an independent schema without granting execution or registering a tool."""
+    if name in {'pdf.verify_signatures', 'pdf.validate_pdfa', 'pdf.extract_odl', 'pdf.extract_docling'}:
+        from . import archival, docling_adapter, odl, signatures
+        for adapter in (archival, docling_adapter, odl, signatures):
+            if name in adapter.CONTRACTS:
+                return deepcopy(adapter.CONTRACTS[name])
+        raise KeyError(name)
     if name == 'pdf.review_summary':
         from .review import describe as describe_review
         return describe_review(name)

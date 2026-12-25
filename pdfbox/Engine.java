@@ -248,11 +248,120 @@ public final class Engine {
         }
     }
 
-    // Accept one complete, isolated Tj. Re-serialize into a fresh stream so a shared
-    // original remains untouched. Never paint over the original glyphs.
+    private static final String UNSAFE = "Unsupported text layout or encoding";
+    private record Match(int operator, int fontIndex, PDFont source, COSArray parts, int part, int start) {}
+
+    private static String decode(PDFont source, byte[] raw) throws IOException {
+        ByteArrayInputStream input = new ByteArrayInputStream(raw);
+        StringBuilder decoded = new StringBuilder();
+        while (input.available() > 0) {
+            String glyph = source.toUnicode(source.readCode(input));
+            require(glyph != null && !glyph.isEmpty() && decoded.length() < 1000000, UNSAFE);
+            decoded.append(glyph);
+        }
+        return decoded.toString();
+    }
+
+    // Count even overlapping matches. A match never crosses a positioning adjustment.
+    private Match locate(PDPage page, List<Object> tokens, String before) throws IOException {
+        int wanted = Integer.parseInt(args.getOrDefault("occurrence", "0"));
+        int count = 0, fontIndex = -1;
+        Match match = null;
+        boolean inText = false;
+        for (int i = 0; i < tokens.size(); i++) {
+            if (!(tokens.get(i) instanceof Operator op)) continue;
+            switch (op.getName()) {
+                case "BT" -> { require(!inText, UNSAFE); inText = true; fontIndex = -1; }
+                case "ET" -> { require(inText, UNSAFE); inText = false; }
+                case "Tf" -> fontIndex = i - 2;
+                case "'", "\"", "BI", "BDC", "Tr", "Tc", "Tw", "gs", "Do" -> throw new Rejected(UNSAFE);
+                case "Tj", "TJ" -> {
+                    require(inText && fontIndex >= 0 && tokens.get(fontIndex) instanceof COSName
+                            && tokens.get(fontIndex + 1) instanceof COSNumber size && size.floatValue() > 0, UNSAFE);
+                    PDFont source = page.getResources().getFont((COSName) tokens.get(fontIndex));
+                    require(source != null && !source.isVertical() && !(source instanceof PDType3Font), UNSAFE);
+                    Object operand = tokens.get(i - 1);
+                    COSArray parts = new COSArray();
+                    if (op.getName().equals("Tj") && operand instanceof COSString string) parts.add(string);
+                    else if (op.getName().equals("TJ") && operand instanceof COSArray array) parts = array;
+                    else throw new Rejected(UNSAFE);
+                    for (int j = 0; j < parts.size(); j++) {
+                        if (parts.get(j) instanceof COSNumber) continue;
+                        require(parts.get(j) instanceof COSString, UNSAFE);
+                        String text = decode(source, ((COSString) parts.get(j)).getBytes());
+                        for (int k = text.indexOf(before); k >= 0; k = text.indexOf(before, k + 1)) {
+                            count++;
+                            require(wanted != 0 || count == 1, "Ambiguous text");
+                            if (wanted == 0 || wanted == count) match = new Match(i, fontIndex, source, parts, j, k);
+                        }
+                    }
+                }
+                default -> { if (inText && !Set.of("Td", "Tm", "TD", "T*", "TL").contains(op.getName())) throw new Rejected(UNSAFE); }
+            }
+        }
+        require(!inText, UNSAFE);
+        require(match != null, "No matching text occurrence");
+        return match;
+    }
+
+    // Retain original glyph bytes and positioning on both sides. Switch fonts only
+    // for replacement glyphs absent from a subset, then restore the original Tf.
+    private void rewrite(PDPage page, List<Object> tokens, Match m, String before, String after) throws IOException {
+        PDFont source = m.source();
+        byte[] raw = ((COSString) m.parts().get(m.part())).getBytes();
+        PDFont target = source;
+        if (source instanceof PDType0Font) {
+            require(source.getName().matches("[A-Z]{6}\\+NotoSans-Regular"), UNSAFE);
+            target = font();
+        } else {
+            require(source.isStandard14() && Arrays.equals(raw, source.encode(decode(source, raw))), UNSAFE);
+        }
+        // Convert UTF-16 boundaries to byte offsets without splitting a ligature.
+        ByteArrayInputStream input = new ByteArrayInputStream(raw);
+        int start = -1, end = m.start() + before.length(), pos = 0;
+        float width = 0;
+        while (pos < end && input.available() > 0) {
+            if (pos == m.start()) start = raw.length - input.available();
+            int code = source.readCode(input);
+            if (start >= 0) width += source.getWidth(code);
+            pos += source.toUnicode(code).length();
+        }
+        require(start >= 0 && pos == end, UNSAFE);
+        int stop = raw.length - input.available();
+        float advance = target.getStringWidth(after);
+        require(advance <= width, "Replacement wider than original");
+        byte[] encoded = target.encode(after);
+        COSArray left = new COSArray(), right = new COSArray(), replacement = new COSArray();
+        for (int j = 0; j < m.part(); j++) left.add(m.parts().get(j));
+        if (start > 0) left.add(new COSString(Arrays.copyOf(raw, start)));
+        if (stop < raw.length) right.add(new COSString(Arrays.copyOfRange(raw, stop, raw.length)));
+        for (int j = m.part() + 1; j < m.parts().size(); j++) right.add(m.parts().get(j));
+        replacement.add(new COSString(encoded));
+        // TJ subtracts this number in thousandths of an em from the next position.
+        boolean terminal = right.size() == 0 && m.operator() + 1 < tokens.size()
+                && tokens.get(m.operator() + 1) instanceof Operator next && next.getName().equals("ET");
+        if (!terminal && advance < width) replacement.add(new COSFloat(advance - width));
+        List<Object> edited = new ArrayList<>();
+        Operator show = Operator.getOperator("TJ");
+        if (left.size() > 0) Collections.addAll(edited, left, show);
+        if (source != target) {
+            // Resources and their font dictionary may be shared with another page.
+            COSDictionary resources = new COSDictionary(page.getResources().getCOSObject());
+            resources.setItem(COSName.FONT, new COSDictionary(resources.getCOSDictionary(COSName.FONT)));
+            page.setResources(new PDResources(resources));
+            Collections.addAll(edited, page.getResources().add(target), tokens.get(m.fontIndex() + 1), Operator.getOperator("Tf"));
+            after.codePoints().forEach(target::addToSubset);
+            target.subset();
+        }
+        Collections.addAll(edited, replacement, show);
+        if (source != target) edited.addAll(tokens.subList(m.fontIndex(), m.fontIndex() + 3));
+        if (right.size() > 0) Collections.addAll(edited, right, show);
+        tokens.subList(m.operator() - 1, m.operator() + 1).clear();
+        tokens.addAll(m.operator() - 1, edited);
+    }
+
     private void replace(PDPage page) throws IOException {
         String before = args.get("old_text"), after = args.get("new_text");
-        String unsafe = "Unsupported text layout or encoding";
         require(!before.equals(after), "No change");
         PDFStreamParser parser = new PDFStreamParser(page);
         List<Object> tokens = new ArrayList<>();
@@ -263,56 +372,7 @@ public final class Engine {
                 tokens.add(token);
             }
         } finally { parser.close(); }
-        int fontIndex = -1, match = -1;
-        boolean inText = false;
-        for (int i = 0; i < tokens.size(); i++) {
-            if (!(tokens.get(i) instanceof Operator op)) continue;
-            switch (op.getName()) {
-                case "BT" -> { inText = true; fontIndex = -1; }
-                case "ET" -> inText = false;
-                case "Tf" -> fontIndex = i - 2;
-                case "TJ", "'", "\"", "BI", "BDC", "Tr", "Tc", "Tw", "gs", "Do" -> throw new Rejected(unsafe);
-                case "Tj" -> {
-                    require(inText && fontIndex >= 0 && tokens.get(fontIndex) instanceof COSName
-                            && tokens.get(i - 1) instanceof COSString && i + 1 < tokens.size()
-                            && tokens.get(i + 1) instanceof Operator next && next.getName().equals("ET"), unsafe);
-                    PDFont source = page.getResources().getFont((COSName) tokens.get(fontIndex));
-                    require(source != null && !source.isVertical() && !(source instanceof PDType3Font), unsafe);
-                    byte[] raw = ((COSString) tokens.get(i - 1)).getBytes();
-                    ByteArrayInputStream input = new ByteArrayInputStream(raw);
-                    StringBuilder decoded = new StringBuilder();
-                    float width = 0;
-                    while (input.available() > 0) {
-                        int code = source.readCode(input);
-                        String glyph = source.toUnicode(code);
-                        require(glyph != null, unsafe);
-                        decoded.append(glyph);
-                        width += source.getWidth(code);
-                    }
-                    if (!before.contentEquals(decoded)) continue;
-                    require(match == -1, "Ambiguous text");
-                    match = i - 1;
-                    PDFont target = source;
-                    if (source instanceof PDType0Font) {
-                        require(source.getName().matches("[A-Z]{6}\\+NotoSans-Regular"), unsafe);
-                        target = font();
-                        tokens.set(fontIndex, page.getResources().add(target));
-                    } else {
-                        require(source.isStandard14() && Arrays.equals(raw, source.encode(before)), unsafe);
-                    }
-                    require(target.getStringWidth(after) <= width + 0.01f, "Replacement wider than original");
-                    byte[] encoded = target.encode(after);
-                    if (target.willBeSubset()) {
-                        // ContentStreamWriter bypasses PDPageContentStream.setFont's subset registration.
-                        after.codePoints().forEach(target::addToSubset);
-                        target.subset();
-                    }
-                    tokens.set(match, new COSString(encoded));
-                }
-                default -> { if (inText && !Set.of("Td", "Tm", "TD").contains(op.getName())) throw new Rejected(unsafe); }
-            }
-        }
-        require(!inText && match >= 0, "No exact text run");
+        rewrite(page, tokens, locate(page, tokens, before), before, after);
         PDStream result = new PDStream(doc);
         try (OutputStream out = result.createOutputStream(COSName.FLATE_DECODE)) {
             new ContentStreamWriter(out).writeTokens(tokens);

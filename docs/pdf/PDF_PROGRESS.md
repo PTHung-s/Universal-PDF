@@ -1,5 +1,7 @@
 # PDF Studio progress
 
+The standalone API supports [saved page indexes](INDEX_JOBS.md), [checked archival conversion](ARCHIVAL.md), [signature integrity](SIGNATURES.md) and [substring replacement](PDFBOX.md). The [Docling](DOCLING.md) and [OpenDataLoader](ODL.md) experiments are disabled in normal installations.
+
 Universal-PDF is an independent snapshot of the PDF module through `50979b4` with a personal local server. Host integration and its original verification are recorded separately. No production deployment or production database migration was performed. The [implementation plan](PDF_IMPLEMENTATION_PLAN.md) describes the intended phases. The [matrix](PDF_CAPABILITY_MATRIX.md) inventories source coverage and differences from the three reference projects.
 
 | Status | Current evidence and remaining limits |

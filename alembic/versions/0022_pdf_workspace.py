@@ -1,7 +1,9 @@
 """Add private PDF document and revision tables."""
 
 from alembic import op
-from db.models.pdf import PDF_TABLES
+from db.models.pdf import PdfDocument, PdfRevision
+
+PDF_TABLES = (PdfDocument.__table__, PdfRevision.__table__)
 
 revision = "0022_pdf_workspace"
 down_revision = None

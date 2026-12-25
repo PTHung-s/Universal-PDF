@@ -23,7 +23,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv('PDF_STORAGE_DIR', str(tmp_path / 'private'))
     monkeypatch.delenv('PDF_AI_ENABLED', raising=False)
     engine = create_engine(f"sqlite:///{tmp_path / 'workspace.db'}")
-    Base.metadata.create_all(engine, tables=[User.__table__, PdfDocument.__table__, PdfRevision.__table__])
+    Base.metadata.create_all(engine)
     with Session(engine) as db:
         db.add_all([User(id=101), User(id=102)])
         db.commit()

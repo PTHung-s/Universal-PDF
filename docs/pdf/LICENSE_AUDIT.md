@@ -1,5 +1,9 @@
 # PDF dependency audit
 
+## Additional standalone components
+
+The generated base inventory excludes the separate experimental environments and system OpenSSL. See [signature runtime](SIGNATURES.md) for OpenSSL 3 and [PDF/A attribution](ARCHIVAL.md) for the CC BY 4.0 veraPDF rules used via pikepdf. Keep [Docling Parse](DOCLING.md) and [OpenDataLoader](ODL.md) disabled pending font, CMap, JJ2000 and bundled version review. The [ODL component list](ODL.cdx.json) supplements the main inventory. No optional parser binaries are bundled.
+
 **Hold redistribution pending review.** The project brief prefers Apache-2.0, MIT, BSD-2/3 and ISC for a commercial closed-source product. None of the 49 added npm packages declares a prohibited license. That result alone cannot clear the browser bundle. Delivering JS, fonts or WASM to a browser distributes copies even when the backend is hosted. Server-only execution generally does not trigger conveyance obligations under MPL or LGPL. Reassess before supplying wheels, containers, desktop builds or appliances to others.
 
 ## Reproduce the evidence

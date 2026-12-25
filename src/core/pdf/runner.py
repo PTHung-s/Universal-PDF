@@ -34,7 +34,7 @@ def _invoke(header: bytes, data: bytes, cancel: threading.Event, timeout: float)
     # Do not forward credentials, connection strings, Python paths or proxy settings.
     env = {k: v for k, v in os.environ.items() if k.upper() in {
         'PATH', 'SYSTEMROOT', 'WINDIR', 'JAVA_HOME', 'LANG', 'LC_ALL', 'FONTCONFIG_PATH',
-        'PDF_OCR_MODEL_DIR', 'PDF_INTEL_LAYOUT',
+        'PDF_OCR_MODEL_DIR', 'PDF_INTEL_LAYOUT', 'PDF_INTEL_DOCLING', 'PDF_INTEL_ODL',
     }}
     env.update(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
     with tempfile.TemporaryDirectory(prefix='pdf-job-') as directory:
@@ -61,7 +61,7 @@ def _invoke(header: bytes, data: bytes, cancel: threading.Event, timeout: float)
 
 
 async def run(request: Request, owner: int, data: bytes, kind: str, commands: list[dict], *,
-              doc: str = '', digest: str = '', timeout: float = 50):
+              doc: str = '', digest: str = '', timeout: float = 50, background: bool = False):
     try:
         header = json.dumps({'kind': kind, 'commands': commands}, sort_keys=True, allow_nan=False).encode()
     except (ValueError, RecursionError) as exc:
@@ -71,6 +71,7 @@ async def run(request: Request, owner: int, data: bytes, kind: str, commands: li
     cacheable = bool(kind == 'read' and doc and digest and all(c['operation'] in {
         'pdf.read_page', 'pdf.get_info', 'pdf.get_outline', 'pdf.get_layout', 'pdf.get_text_blocks'
     } for c in commands))
+    slot = (owner, background)
     key = (owner, doc, digest, hashlib.sha256(header).digest())
     with _lock:
         now = time.monotonic()
@@ -78,9 +79,9 @@ async def run(request: Request, owner: int, data: bytes, kind: str, commands: li
             _cache.popitem(last=False)
         if cacheable and key in _cache:
             return json.loads(_cache[key][1])
-        if owner in _active or len(_active) >= 4:
+        if slot in _active or len(_active) >= 4:
             raise HTTPException(429, 'pdf_busy', headers={'Retry-After': '2'})
-        _active.add(owner)
+        _active.add(slot)
     cancelled = threading.Event()
     task = asyncio.get_running_loop().run_in_executor(None, partial(_invoke, header, data, cancelled, timeout))
     try:
@@ -104,12 +105,12 @@ async def run(request: Request, owner: int, data: bytes, kind: str, commands: li
     finally:
         cancelled.set()
         with _lock:
-            _active.discard(owner)
+            _active.discard(slot)
         log.info('pdf_job owner=%s doc=%s kind=%s ops=%s elapsed_ms=%d', owner, doc, kind,
                  [c['operation'] for c in commands], (time.monotonic() - now) * 1000)
 
 
-async def evidence(request, owner, data, doc, digest, pages, question, selection, region=None):
+async def evidence(request, owner, data, doc, digest, pages, question, selection, region=None, indexed=()):
     """Reuse individual authorized pages and batch all cache misses into one worker."""
     from .retrieval import select
     keys = {page: (owner, doc, digest, 'index', page) for page in pages}
@@ -117,7 +118,8 @@ async def evidence(request, owner, data, doc, digest, pages, question, selection
         now = time.monotonic()
         hits = {page: _cache[key][1] for page, key in keys.items() if key in _cache and _cache[key][0] > now}
     rows = {page: json.loads(value) for page, value in hits.items()}
-    missing = [{'operation': 'pdf.get_text_blocks', 'params': {'page': page}} for page in pages if page not in hits]
+    rows.update({row['page']: row for row in indexed if row['page'] in keys})
+    missing = [{'operation': 'pdf.get_text_blocks', 'params': {'page': page}} for page in pages if page not in rows]
     if missing:
         result = await run(request, owner, data, 'index', missing, doc=doc, digest=digest)
         for row in result['pages']:

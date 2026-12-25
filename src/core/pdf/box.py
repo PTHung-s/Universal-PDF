@@ -100,6 +100,8 @@ class ReplaceText(_Params):
     page: _Page
     old_text: _Line
     new_text: _Line
+    occurrence: int | None = Field(default=None, ge=1, le=1_000_000,
+                                   description="1-based match in page stream order. Omit for unique text.")
 
 
 class TransformContent(_Params):

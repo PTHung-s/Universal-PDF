@@ -35,7 +35,7 @@ WRITE_DESCRIPTIONS = {
     'pdf.insert_link': 'Add a web link annotation over a page region.',
     'pdf.add_watermark': 'Draw a text watermark on selected pages.',
     'pdf.add_page_numbers': 'Draw page numbers as new content on selected pages.',
-    'pdf.replace_text': 'Rewrite a unique supported complete text run within its original width.',
+    'pdf.replace_text': 'Rewrite a unique or explicitly selected substring within its original width.',
     'pdf.transform_content': 'Transform page content as a whole. This does not select individual objects.',
 }
 
@@ -65,7 +65,9 @@ class Tool:
 def tools() -> dict[str, Tool]:
     result = {}
     for module, attr, write in [('reading', 'SCHEMAS', False), ('formats', 'SCHEMAS', False), ('engine', 'SCHEMAS', True),
-                                ('box', 'SCHEMAS', True), ('inspection', 'SCHEMAS', False),
+                                ('archival', 'SCHEMAS', False), ('archival', 'WRITE_SCHEMAS', True),
+                                ('signatures', 'SCHEMAS', False), ('docling_adapter', 'SCHEMAS', False),
+                                ('odl', 'SCHEMAS', False), ('box', 'SCHEMAS', True), ('inspection', 'SCHEMAS', False),
                                 ('object_edit', 'SCHEMAS', True), ('object_edit', 'READ_SCHEMAS', False),
                                 ('structure_edit', 'SCHEMAS', True), ('form_edit', 'SCHEMAS', True), ('intelligence', 'SCHEMAS', False),
                                 ('intelligence', 'WRITE_SCHEMAS', True),

@@ -1,5 +1,7 @@
 # Local deployment
 
+Use a single API process for [checkpointed indexing](INDEX_JOBS.md). Standalone startup creates the index table. Hosts using Alembic need revision `0023_pdf_indexes`. Keep `PDF_INTEL_ODL` and `PDF_INTEL_DOCLING` unset pending [license review](LICENSE_AUDIT.md).
+
 Follow the [standalone quick start](../../README.md) in a private working directory. Use a single API process. Bind both services to loopback and keep the token out of browser storage, shell history and Git. Set `$python` to the virtual environment interpreter and run the optional commands from the repository root.
 
 ## Optional capabilities

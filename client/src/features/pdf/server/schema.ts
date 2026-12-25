@@ -94,6 +94,9 @@ const viNames: Record<string, string> = {
   insert_image: 'Chèn ảnh', insert_link: 'Chèn liên kết', add_watermark: 'Thêm hình mờ', add_page_numbers: 'Đánh số trang',
   replace_text: 'Thay thế văn bản', transform_content: 'Biến đổi nội dung', extract_complex: 'Trích xuất bố cục phức tạp',
   ocr: 'Nhận dạng văn bản (OCR)', make_searchable: 'Tạo lớp văn bản OCR', sync: 'Đồng bộ', upload: 'Tải lên',
+  validate_pdfa: 'Kiểm tra PDF/A', convert_pdfa: 'Chuyển đổi sang PDF/A',
+  verify_signatures: 'Kiểm tra tính toàn vẹn chữ ký số',
+  extract_docling: 'Đọc bố cục bằng Docling', extract_odl: 'Trích xuất bằng OpenDataLoader',
   ocr_pages: 'Xem kết quả OCR nhiều trang', make_searchable_pages: 'Tạo lớp văn bản OCR nhiều trang',
 }
 

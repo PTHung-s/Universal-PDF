@@ -1,5 +1,7 @@
 # PDF tools for agents
 
+Discovery includes [signature checks](SIGNATURES.md) and [archival tools](ARCHIVAL.md) when supported. These do not expand the model write allowlist. [Persistent indexing](INDEX_JOBS.md) is an explicit user action.
+
 Use the [authenticated API](PDF_API.md) with the document owner's authorization. Keep credentials, file handles, writes and approval state in the host application. The toolkit is an HTTP catalog. The built-in assistant only answers and suggests edits.
 
 ## Discover and route

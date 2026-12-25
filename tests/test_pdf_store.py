@@ -19,7 +19,7 @@ ORIGINAL = b"%PDF-1.7\noriginal"
 def workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("PDF_STORAGE_DIR", str(tmp_path / "private"))
     engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(engine, tables=[User.__table__, PdfDocument.__table__, PdfRevision.__table__])
+    Base.metadata.create_all(engine)
     with Session(engine, autoflush=False) as session:
         session.add_all([User(id=1), User(id=2)])
         session.commit()
@@ -152,6 +152,18 @@ def test_migration_preserves_existing_users(tmp_path, monkeypatch):
         migration.upgrade()
         migration.upgrade()
         assert set(inspect(connection).get_table_names()) == {"users", "pdf_documents", "pdf_revisions"}
+        from datetime import datetime
+        from db.models.pdf import PdfDocument
+        connection.execute(PdfDocument.__table__.insert().values(id='old', user_id=7, version=3, expires_at=datetime.now()))
+        indexes = ScriptDirectory.from_config(config).get_revision('0023_pdf_indexes').module
+        monkeypatch.setattr(indexes, 'op', migration.op)
+        indexes.upgrade()
+        indexes.upgrade()
+        assert 'pdf_indexes' in inspect(connection).get_table_names()
+        indexes.downgrade()
+        indexes.downgrade()
+        assert 'pdf_indexes' not in inspect(connection).get_table_names()
+        assert connection.scalar(select(PdfDocument.version)) == 3
         migration.downgrade()
         assert inspect(connection).get_table_names() == ["users"]
         assert connection.scalar(select(User.id)) == 7
