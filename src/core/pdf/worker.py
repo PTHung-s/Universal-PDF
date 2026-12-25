@@ -42,15 +42,19 @@ def index_pages(data, commands):
     info = inspect(data)
     pages = []
     from core.pdf.retrieval import chunks
+    models = None
+    if 'pdf.ocr' in intelligence.SCHEMAS:
+        from core.pdf.intel_ocr import Models
+        from core.pdf.intelligence_hybrid import index_blocks
+        models = Models(intelligence._ROOT)
     for command in commands:
         params = command['params']
         if command['operation'] != 'pdf.get_text_blocks' or not params.get('page'):
             raise ValueError('unsupported_operation')
         blocks = reading.execute(data, 'pdf.get_text_blocks', params)['blocks']
         source = 'native'
-        if not any(b['text'].strip() for b in blocks) and 'pdf.ocr' in intelligence.SCHEMAS:
-            blocks = intelligence.execute(data, 'pdf.ocr', params)['elements']
-            source = 'ocr'
+        if models is not None:
+            blocks, source = index_blocks(data, models, params['page'], blocks)
         pages.append({'page': params['page'], 'chunks': chunks(blocks), 'source': source})
     return {'signed': info['signed'], 'pages': pages}
 

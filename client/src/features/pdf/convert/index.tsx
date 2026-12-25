@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { Paper, Source } from './create'
+import { Scanner } from './Scanner'
 import type { Filter, Options } from './export'
 
 type Lang = 'vi'|'en'
@@ -18,6 +19,8 @@ const field = 'mt-1 block w-full min-w-0 rounded-lg border border-current/20 bg-
 const primary = 'cursor-pointer rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground hover:brightness-95 disabled:cursor-wait'
 const hint = 'text-xs leading-5 opacity-75'
 const messages:Record<string,[string,string]> = {
+  corners:['Keep the four corners in clockwise order.','Giữ bốn góc theo chiều kim đồng hồ.'],
+  photo:['Choose a JPEG, PNG or WebP photo.','Chọn ảnh JPEG, PNG hoặc WebP.'],
   pptx:['Choose an unencrypted PPTX with readable slide text.','Chọn tệp PPTX không mã hóa có văn bản trên trang chiếu.'],
   xlsx:['Choose an unencrypted XLSX with readable cell values.','Chọn tệp XLSX không mã hóa có dữ liệu trong ô.'],
   rtf:['Choose a valid RTF with readable text and a Windows 1250–1258 code page.','Chọn tệp RTF hợp lệ có văn bản và bảng mã Windows 1250–1258.'],
@@ -59,7 +62,8 @@ function stem(filename:string) {
 }
 export function CreateTools({lang,open}:CreateToolsProps) {
   const {busy,t,run,feedback,live} = useJob(lang)
-  const [source,setSource] = useState<Source>('blank')
+  const [source,setSource] = useState<Source|'scan'>('blank')
+  const [pending,setPending] = useState(false)
   const [size,setSize] = useState<Paper>('A4')
   const [landscape,setLandscape] = useState(false)
   const [count,setCount] = useState('1')
@@ -71,15 +75,19 @@ export function CreateTools({lang,open}:CreateToolsProps) {
   function submit() {
     void run(async()=>{
       const {create} = await import('./create')
-      const data = await create(source,size,landscape,Number(count),text,files)
+      const data = await create(source==='scan'?'images':source,size,landscape,Number(count),text,files)
       const title = files[0]?.name || t('Untitled','Chưa đặt tên')
       if (live.current) open(new File([new Uint8Array(data)],stem(title)+'.pdf',{type:'application/pdf'}))
     })
   }
   return <fieldset className={panel} disabled={busy}>
     <label>{t('Create PDF from','Tạo PDF từ')}
-      <select className={field} value={source} onChange={e=>{setSource(e.target.value as Source);setFiles([])}}>
+      <select className={field} value={source} onChange={e=>{
+        if (source==='scan' && (pending || files.length) && !window.confirm(t('Discard scanned pages?', 'Bỏ các trang đã quét?'))) return
+        setSource(e.target.value as Source|'scan'); setFiles([]); setPending(false)
+      }}>
         <option value="blank">{t('Blank pages','Trang trắng')}</option>
+        <option value="scan">{t('Scan document','Quét tài liệu')}</option>
         <option value="images">{t('Images','Hình ảnh')}</option>
         <option value="docx">Word (.docx)</option>
         <option value="pptx">PowerPoint (.pptx)</option>
@@ -90,7 +98,7 @@ export function CreateTools({lang,open}:CreateToolsProps) {
         <option value="md">Markdown</option><option value="html">HTML</option>
       </select>
     </label>
-    {blank ? <label>{t('Pages (1–500)','Số trang (1–500)')}<input className={field} type="number" min={1} max={500} value={count} onChange={e=>setCount(e.target.value)} /></label> : <>
+    {source === 'scan' ? <Scanner {...{files,setFiles,t,run,pending,setPending}}/> : blank ? <label>{t('Pages (1–500)','Số trang (1–500)')}<input className={field} type="number" min={1} max={500} value={count} onChange={e=>setCount(e.target.value)} /></label> : <>
       <label className="min-w-0">{fileOnly ? t('Local file (up to 20 MiB)','Tệp trên thiết bị (tối đa 20 MiB)') : images ? t('One page per image','Mỗi ảnh một trang') : t('Local file or paste below','Chọn tệp hoặc dán nội dung')}
         <input key={source} className={field+' file:mr-2 file:cursor-pointer file:font-medium'} type="file" multiple={images}
           accept={fileOnly ? '.'+source : images ? 'image/png,image/jpeg,image/webp' : source==='html'?'.html,.htm':source==='md'?'.md,.markdown':'.txt'}
@@ -116,7 +124,7 @@ export function CreateTools({lang,open}:CreateToolsProps) {
       <label>{t('Paper','Khổ giấy')}<select className={field} value={size} onChange={e=>setSize(e.target.value as Paper)}><option>A4</option><option>A5</option><option>Letter</option></select></label>
       <label>{t('Orientation','Hướng giấy')}<select className={field} value={landscape?'h':'v'} onChange={e=>setLandscape(e.target.value==='h')}><option value="v">{t('Portrait','Dọc')}</option><option value="h">{t('Landscape','Ngang')}</option></select></label>
     </div>
-    <button type="button" className={primary} onClick={submit}>{t('Create PDF','Tạo PDF')}</button>
+    <button type="button" className={primary+' disabled:opacity-50'} disabled={source==='scan' && (pending || !files.length)} onClick={submit}>{t('Create PDF','Tạo PDF')}</button>
     {feedback}
   </fieldset>
 }

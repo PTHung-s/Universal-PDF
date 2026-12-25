@@ -5,16 +5,22 @@ Both optional capabilities default off. The platform registry imports `core.pdf.
 | Operation | Parameters | Result |
 | --- | --- | --- |
 | `pdf.ocr` | `page`, optional `bbox`, optional `min_confidence` (0–1, default 0.5) | `page`, `bbox`, `rotation`, `engine`, `text`, `elements` with text, box and mean retained CTC character confidence |
-| `pdf.make_searchable` | Same as OCR | Complete PDF bytes with an invisible Unicode layer on the specified scan-only page |
+| `pdf.make_searchable` | Same as OCR | Complete PDF bytes with an invisible Unicode layer on the selected scan, preserving native margins |
 | `pdf.ocr_pages` | `pages` (1–8 unique page numbers), optional `min_confidence` | `pages` in request order, each with `page`, `status` and `text` |
 | `pdf.make_searchable_pages` | Same as `pdf.ocr_pages` | Complete PDF bytes with invisible layers on recognized pages only |
 | `pdf.extract_complex` | `page`, optional `bbox` | `page`, `bbox`, `engine`, `elements` in estimated reading order. Lines have `text`. Tables have `rows` and matching `cell_bboxes`, with nulls for missing cells. |
 
 `page` is a one-based integer. All boxes are absolute `[x0,y0,x1,y1]` in unrotated bottom-left PDF points, including origin offsets. Select inside the visible page. Each element has `page`, `bbox`, `type`, `element_id`, `source` and `reading_order`. Example read parameters are `{"page":2,"bbox":[35,180,370,255]}`. No paths, model options or URLs are accepted from callers.
 
-For a mixed document, review `pdf.ocr_pages` with `{"pages":[2,4,5],"min_confidence":0.6}`. A page with any PDFium text characters, including an earlier OCR layer, has status `existing_text` and skips inference. A page without retained lines has status `no_text`. Both return empty `text`. Only `recognized` rows include OCR text. Pass the same parameters to `pdf.make_searchable_pages` to repeat inference and apply those layers in one PDF rewrite. The PDF keeps its original page order. Batch operations cover full pages. For regions use single-page OCR.
+For a mixed document, review `pdf.ocr_pages` with `{"pages":[2,4,5],"min_confidence":0.6}`. Pages with native body text or an earlier body OCR layer have status `existing_text` and skip inference. A page without retained lines has status `no_text`. Both return empty `text`. Only `recognized` rows include OCR text. Pass the same parameters to `pdf.make_searchable_pages` to repeat inference and apply those layers in one PDF rewrite. The PDF keeps its original page order. Batch operations cover full pages. For regions use single-page OCR.
 
-All page numbers are checked before inference. Writes reject signed inputs flagged by preflight. The single-page write rejects existing text and empty OCR. The batch write skips those pages and fails if no layer can be added. Other errors fail the entire operation. Worker time and memory limits still apply, so use smaller selections for dense scans. The writer uses pikepdf and empty Type 3 glyphs with ToUnicode maps. No font file is embedded. Glyph advances are uniformly distributed within each line. Only apply to reviewed scans. This does not redact, sanitize, preserve signatures or certify PDF/A. Reads and writes reject encrypted input. Rendered annotations can contribute text to OCR.
+All page numbers are checked before inference. Writes reject signed inputs flagged by preflight. The single-page write rejects existing body text and empty OCR. The batch write skips those pages and fails if no layer can be added. Other errors fail the entire operation. Worker time and memory limits still apply, so use smaller selections for dense scans. The writer uses pikepdf and empty Type 3 glyphs with ToUnicode maps. No font file is embedded. Glyph advances are uniformly distributed within each line. Only apply to reviewed scans. This does not redact, sanitize, preserve signatures or certify PDF/A. Reads and writes reject encrypted input. Rendered annotations can contribute text to OCR.
+
+### Scans with native margin text
+
+With OCR enabled, indexing, batch recognition and searchable PDF writes also handle a scan with a selectable header or footer. A single image must cover at least half of the visible page and sparse native text (up to 256 characters) must lie entirely in the top or bottom 15% of the displayed page. Recognition excludes each occupied margin through the native line plus two points. This can omit scanned content beside a footer or immediately adjacent to it. Smaller or tiled scans and native text in the body are outside this heuristic.
+
+Index rows use `source=hybrid` when they combine native text and recognized lines in display order. Both retain absolute PDF boxes and original element IDs. Rebuild existing indexes to include previously skipped content. Batch reports and invisible layers contain only newly recognized text. Explicit `pdf.ocr` still reads the entire requested raster, including any visible native text.
 
 ## Installation
 

@@ -8,7 +8,7 @@ import { apiClient, MissingToken } from '@/lib/api-client'
 import { action, primary, ToolForm } from './ToolForm'
 import type { PreviewPage } from './region'
 import { Chat, type Answer } from './Chat'
-import { comparisonReport, type Comparison } from './comparison'
+import { comparePages, comparisonPages, comparisonReport, comparisonStatus, maxComparisonPages, type Comparison } from './comparison'
 import { Result } from './Result'
 import { IndexJob } from './IndexJob'
 import { saveFile, toolTitle, type Command, type Tool, type Translate } from './schema'
@@ -70,7 +70,10 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
   const [synced, setSynced] = useState<number | undefined>(resume ? 1 : undefined)
   const [catalog, setCatalog] = useState<Catalog | undefined>(resume?.catalog)
   const [comparePage, setComparePage] = useState('1')
-  const [comparison, setComparison] = useState<Comparison>()
+  const pages = comparisonPages(comparePage)
+  const [comparisons, setComparisons] = useState<Comparison[]>([])
+  const [previewIndex, setPreviewIndex] = useState(0)
+  const comparison = comparisons[previewIndex]
   const [versions, setVersions] = useState<Version[]>([])
   const [tab, setTab] = useState<'tools' | 'ai' | 'history'>('tools')
   const [result, setResult] = useState<unknown>()
@@ -140,6 +143,7 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
     setCatalog(undefined)
     setMissing(false)
     setVersions([])
+    setComparisons([])
     setResult(undefined)
     setSynced(undefined)
     checkRevision()
@@ -197,14 +201,21 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
   }
 
   function compare(version: number) {
-    if (!doc || stale) return
-    setComparison(undefined)
-    void run(t('Comparing…', 'Đang so sánh…'), async signal => {
-      const { data } = await apiClient.get(`${endpoint(doc)}/compare`, {
-        params: { version, expected_version: doc.version, page: Number(comparePage) }, signal,
+    if (!doc || stale || !pages.length) return
+    const label = t('Comparing…', 'Đang so sánh…')
+    void run(label, async signal => {
+      setComparisons([])
+      setPreviewIndex(0)
+      const results = await comparePages(pages, signal, t, async (page, index) => {
+        checkRevision()
+        setBusy(`${label} ${index + 1}/${pages.length}`)
+        const { data } = await apiClient.get(`${endpoint(doc)}/compare`, {
+          params: { version, expected_version: doc.version, page }, signal,
+        })
+        return { ...data, from: version, to: doc.version }
       })
       checkRevision()
-      setComparison({ ...data, from: version, to: doc.version })
+      setComparisons(results)
     })
   }
 
@@ -229,6 +240,7 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
     setSynced(undefined)
     setResult(undefined)
     setVersions([])
+    setComparisons([])
     setMissing(false)
     setError('')
   }
@@ -272,20 +284,28 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
         <div className="p-4">
           {tab === 'history' ? <>
             <button onClick={history} className={action}><RefreshCw size={14} />{t('Refresh history', 'Làm mới lịch sử')}</button>
-            {!stale && versions.length > 1 && <label className="block py-2">{t('Page to compare', 'Trang cần so sánh')} <input type="number" min={1} max={1500} className="w-20 rounded border bg-background p-1" value={comparePage} onChange={e => { setComparePage(e.target.value); setComparison(undefined) }} /></label>}
+            {!stale && versions.length > 1 && <label className="block py-2">{t('Pages to compare', 'Trang cần so sánh')}
+              <input className="block w-full rounded border bg-background p-1" maxLength={100} disabled={!!busy} aria-invalid={!pages.length}
+                value={comparePage} onChange={e => { setComparePage(e.target.value); setComparisons([]) }} />
+              <span className={pages.length ? 'text-muted-foreground' : 'text-destructive'}>{t(`Example 1-3, 5 · Up to ${maxComparisonPages} pages (1–1500)`, `Ví dụ 1-3, 5 · Tối đa ${maxComparisonPages} trang (1–1500)`)}</span>
+            </label>}
             {!stale && comparison?.to === doc.version && <div role="status" className="rounded border p-2">
               <strong>v{comparison.from} → v{comparison.to} · {t('Page', 'Trang')} {comparison.page}</strong>
+              {comparisons.length > 1 && <select className="block w-full rounded border bg-background p-1" aria-label={t('Preview page', 'Xem trước trang')}
+                value={previewIndex} onChange={e => setPreviewIndex(Number(e.target.value))}>
+                {comparisons.map((c, i) => <option key={c.page} value={i}>{t('Page', 'Trang')} {c.page} · {comparisonStatus(c.status, t)}</option>)}
+              </select>}
               <p>{comparison.status === 'added' ? t('Page added', 'Trang được thêm') : comparison.status === 'removed' ? t('Page removed', 'Trang đã xóa') : comparison.status === 'unchanged' ? t('No detected changes', 'Không phát hiện thay đổi') : t('Changes in red', 'Thay đổi màu đỏ')} {comparison.changed_pixels ?? ''}</p>
               {comparison.diff && <div className="aspect-[3/4] bg-contain bg-center bg-no-repeat" role="img" aria-label={t('Page comparison', 'So sánh trang')} style={{backgroundImage:`url(data:image/png;base64,${comparison.diff.data_base64})`}} />}
-              <button className={action} onClick={() => saveFile(new Blob([comparisonReport(comparison, name, lang)], { type: 'text/html;charset=utf-8' }),
-                `comparison-v${comparison.from}-v${comparison.to}-p${comparison.page}.html`)}>
+              <button className={action} onClick={() => saveFile(new Blob([comparisonReport(comparisons, name, lang)], { type: 'text/html;charset=utf-8' }),
+                `comparison-v${comparison.from}-v${comparison.to}-p${comparisons.map(c => c.page).join('_')}.html`)}>
                 <Download size={14} />{t('Printable report (HTML)', 'Báo cáo để in (HTML)')}
               </button>
               <Result data={comparison} t={t} />
             </div>}
             {versions.map(v => <div key={v.version} className="flex items-center justify-between gap-2 border-b border-border py-3">
               <div><strong>v{v.version}</strong> · {toolTitle(v.operation, t)}<div title={v.sha256} className="font-mono text-xs text-muted-foreground">{v.sha256.slice(0, 12)}</div></div>
-              <div className="flex shrink-0">{!stale && v.version < doc.version && <button className={action} disabled={!/^[1-9]\d{0,3}$/.test(comparePage) || Number(comparePage)>1500} onClick={() => compare(v.version)}>{t('Compare', 'So sánh')}</button>}<button onClick={() => getVersion(v.version, false)} className={action} aria-label={`${t('Download', 'Tải về')} v${v.version}`}><Download size={15} /></button>
+              <div className="flex shrink-0">{!stale && v.version < doc.version && <button className={action} disabled={!pages.length || !!busy} onClick={() => compare(v.version)}>{t('Compare', 'So sánh')}</button>}<button onClick={() => getVersion(v.version, false)} className={action} aria-label={`${t('Download', 'Tải về')} v${v.version}`}><Download size={15} /></button>
               <button className={`${action} text-primary`} onClick={() => getVersion(v.version, true)}>{t('Restore', 'Khôi phục')}</button></div>
             </div>)}
           </> : stale ? <p className="text-muted-foreground">{changed}</p> : !catalog && <button className={action} onClick={() => void run(loading, signal => loadCatalog(doc, signal))}><RefreshCw size={15} />{t('Retry loading tools', 'Tải lại công cụ')}</button>}

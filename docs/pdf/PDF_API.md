@@ -15,7 +15,7 @@ The [FastAPI router](../../src/api/pdf_workspace.py) mounts at `/api/pdf/documen
 | `GET /{id}/tools` | None | `version`, `ai`, `page_count`, `signed`, `tools` with JSON schemas |
 | `POST /{id}/run` | JSON read command plus `expected_version` | Operation-specific JSON object |
 | `POST /{id}/preview` | JSON with `expected_version` and 1–12 write `commands` | PDF attachment, no persisted revision |
-| `POST /{id}/ask` | JSON question below | `answer`, `citations`, `proposals`, `sources` mapping page numbers to `native` or `ocr` |
+| `POST /{id}/ask` | JSON question below | `answer`, `citations`, `proposals`, `sources` mapping page numbers to `native`, `ocr` or `hybrid` |
 | `PUT /{id}` | Raw `application/pdf`, query `expected_version` and `command_id` | Sync receipt plus `page_count` and `signed` |
 | `GET /{id}/history` | None | Receipts oldest first |
 | `GET /{id}/file` | Optional query `version`, defaults to latest | PDF attachment |

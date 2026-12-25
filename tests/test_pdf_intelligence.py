@@ -31,10 +31,9 @@ def make_pdf(content=b'', rotation=0, scan=False):
                                           Width=900, Height=550, ColorSpace=pikepdf.Name.DeviceRGB,
                                           BitsPerComponent=8))
             page.Resources = pikepdf.Dictionary(XObject=pikepdf.Dictionary(Im=obj))
-            content = b'q 360 0 0 220 30 40 cm /Im Do Q'
-        else:
-            page.Resources = pikepdf.Dictionary(Font=pikepdf.Dictionary(F=pikepdf.Dictionary(
-                Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica)))
+            content = b'q 360 0 0 220 30 40 cm /Im Do Q\n' + content
+        page.Resources.Font = pikepdf.Dictionary(F=pikepdf.Dictionary(
+            Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica))
         page.Contents = doc.make_stream(content)
         out = BytesIO()
         doc.save(out)
@@ -100,6 +99,46 @@ def test_invisible_unicode(rotation):
     with pikepdf.open(BytesIO(out)) as doc:
         assert not doc.check_pdf_syntax()
         assert doc.pages[1].Rotate == rotation
+
+
+@pytest.mark.parametrize('rotation', [0, 90, 180, 270])
+def test_scan_body_geometry(rotation):
+    from core.pdf.intelligence_hybrid import _body
+    from core.pdf.read_geometry import geometry, transform_box
+    with closing(pdfium.PdfDocument(make_pdf(rotation=rotation, scan=True))) as doc, closing(doc[1]) as page:
+        info = geometry(page, 2)
+        w, h = page.get_size()
+        footer = transform_box([20, h - 15, 90, h - 5], info['view_to_pdf'])
+        region = _body(page, 2, [{'bbox': footer}], None)
+        assert transform_box(region, info['pdf_to_view']) == pytest.approx([0, 0, w, h - 17])
+        assert _body(page, 2, [{'bbox': footer}], footer) is None
+        assert _body(page, 2, [{'bbox': [100, 110, 180, 125]}], None) is None
+
+
+def test_native_footer_alone_skips_inference():
+    from core.pdf.intelligence_hybrid import missing_text
+    data = make_pdf(b'BT /F 12 Tf 160 47 Td (Page 27) Tj ET')
+    assert missing_text(data, None, 2) is None
+
+
+@pytest.mark.skipif('pdf.ocr' not in intel.SCHEMAS, reason='local model files not configured')
+def test_scan_with_native_footer():
+    from core.pdf.worker import index_pages
+    data = make_pdf(b'BT /F 12 Tf 160 47 Td (Page 27) Tj ET', scan=True)
+    commands = [{'operation': 'pdf.get_text_blocks', 'params': {'page': 2}}]
+    row, = index_pages(data, commands)['pages']
+    assert row['source'] == 'hybrid'
+    text = '\n'.join(chunk[2] for chunk in row['chunks'])
+    assert 'HELLO' in text.upper() and text.count('27') == 1
+    assert row['chunks'][0][0].startswith('p2-ocr-') and row['chunks'][0][1][1] > 180
+    assert row['chunks'][-1][2] == 'Page 27' and row['chunks'][-1][1][1] < 60
+    report, = intel.execute(data, 'pdf.ocr_pages', {'pages': [2]})['pages']
+    assert report['status'] == 'recognized' and 'HELLO' in report['text'].upper() and '27' not in report['text']
+    out = intel.execute(data, 'pdf.make_searchable', {'page': 2})
+    text, pixels = inspect_page(out)
+    assert pixels == inspect_page(data)[1] and text.count('27') == 1 and 'HELLO' in text.upper()
+    with pytest.raises(ValueError, match='already'):
+        intel.execute(out, 'pdf.make_searchable', {'page': 2})
 
 
 @pytest.mark.skipif('pdf.ocr' not in intel.SCHEMAS, reason='local model files not configured')

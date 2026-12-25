@@ -17,7 +17,7 @@ The same request reuses a queued, running or ready job. Delete it before changin
 
 ## Storage and recovery
 
-Use one API process. One consumer resumes queued and interrupted work at startup and commits up to four pages per checkpoint. Native text takes precedence. Configured OCR runs only on textless pages. Invalid pages, extraction failures and oversized results discard partial text and mark the job failed. Serialized text and geometry are limited to 4 MiB per job and 32 MiB across live documents per owner. Only complete indexes supply evidence. Changes to a synced revision or document deletion invalidate the index in the same transaction.
+Use one API process. One consumer resumes queued and interrupted work at startup and commits up to four pages per checkpoint. Native text takes precedence. Configured OCR handles textless pages and [eligible scans with native margins](INTELLIGENCE.md). Delete and recreate older indexes to pick up this change. Invalid pages, extraction failures and oversized results discard partial text and mark the job failed. Serialized text and geometry are limited to 4 MiB per job and 32 MiB across live documents per owner. Only complete indexes supply evidence. Changes to a synced revision or document deletion invalidate the index in the same transaction.
 
 Extracted text, coordinates and page selections are sensitive. Protect the SQLite database and backups like the PDFs. Logical deletion does not guarantee physical erasure or remove downloaded files. Independent on-demand page caches can live for 180 seconds in memory. No question or model response is stored in the index.
 

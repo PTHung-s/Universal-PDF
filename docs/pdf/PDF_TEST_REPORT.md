@@ -2,6 +2,12 @@
 
 Tested on Windows 11 with Python 3.12, JDK 17, Node 24 and Next.js 16.1.1. Files were generated locally. The browser UI and public infrastructure remain unqualified. Run from the repository root after [setup](PDF_DEPLOYMENT.md). Use a disposable database and test credentials only.
 
+## Camera scans, multi-page comparisons and hybrid OCR
+
+The full OCR and layout run passed 430 tests with seven optional parser skips and one Starlette/AnyIO warning. A subsequent run of `tests/test_pdf_workspace.py` passed 18 cases after extending the highlight test. With model replies intercepted, the API preview preserved the original, approval saved the highlight, reopening returned the reviewed bytes, restoration recovered the original and a stale write returned 409. The real OCR model handled a synthetic scanned body with a native footer. The geometry tests include rotation and crop offsets.
+
+`npm test` passed 60 client cases. TypeScript and the production build passed. Node tests cover perspective correction, filters, invalid corners, page selection and report generation. Camera capture, touch gestures, print output and live model inference still need manual validation. See the [acceptance checklist](ACCEPTANCE.md).
+
 ## Saved indexes and archival tools
 
 The OCR and layout environment passed `pip check` and 424 pytest cases with one AnyIO deprecation warning. Seven cases skipped because optional parsers were disabled. Separate runs of `tests/test_pdf_docling.py` and `tests/test_pdf_odl.py` with the respective flags passed seven cases each, including those skips. Counts overlap. The client passed 53 Node tests, standalone TypeScript checking and the Next.js Webpack build. Browser interaction and live model inference remain unverified.

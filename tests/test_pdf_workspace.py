@@ -273,6 +273,18 @@ def test_highlight_requires_supplied_page_geometry(client, monkeypatch):
     assert page.annotations[0].get_object()['/Subtype'] == '/Highlight'
     assert client.get(doc + '/file').content == data
 
+    approved = dict(expected_version=1, command_id=str(uuid4()))
+    saved = client.put(doc, params=approved, content=preview.content, headers=PDF)
+    assert saved.status_code == 200 and saved.json()['version'] == 2
+    reopened = client.get(doc + '/file').content
+    assert reopened == preview.content
+    assert PdfReader(BytesIO(reopened)).pages[0].annotations[0].get_object()['/Subtype'] == '/Highlight'
+    restore = client.post(doc + '/restore', params=dict(version=1, expected_version=2, command_id=str(uuid4())))
+    assert restore.status_code == 200 and restore.json()['version'] == 3
+    stale = dict(expected_version=1, command_id=str(uuid4()))
+    assert client.put(doc, params=stale, content=preview.content, headers=PDF).status_code == 409
+    assert client.get(doc + '/file').content == data
+
 
 def test_signed_marker_blocks_catalog_and_direct_preview(client):
     import pikepdf

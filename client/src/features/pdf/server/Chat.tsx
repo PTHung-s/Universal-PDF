@@ -6,7 +6,7 @@ import { action, input, primary } from './ToolForm'
 import { pageList, title, type Command, type Translate } from './schema'
 
 type Proposal = Command & { label: string }
-export type Answer = { answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr'>; proposals: Proposal[] }
+export type Answer = { answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr' | 'hybrid'>; proposals: Proposal[] }
 type Exchange = Answer & { question: string; version: number }
 
 export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
@@ -65,7 +65,7 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
         <div className="rounded-lg bg-muted px-3 py-2"><small>v{row.version}</small> · {row.question}</div>
         <p className="whitespace-pre-wrap"><Sparkles size={15} className="mr-2 inline text-primary" />{row.answer}</p>
         {row.version === version ? <>
-          <div className="flex flex-wrap gap-1">{row.citations.map(page => <button className={`${action} bg-accent text-primary`} key={page} onClick={() => goTo(page)}>{t('Page', 'Trang')} {page}{row.sources?.[page] === 'ocr' && ' · OCR'}</button>)}</div>
+          <div className="flex flex-wrap gap-1">{row.citations.map(page => <button className={`${action} bg-accent text-primary`} key={page} onClick={() => goTo(page)}>{t('Page', 'Trang')} {page}{row.sources?.[page] === 'hybrid' ? t(' · Text + OCR', ' · Chữ + OCR') : row.sources?.[page] === 'ocr' && ' · OCR'}</button>)}</div>
           {row.proposals.map((proposal, i) => {
             const reject = () => dismiss(index, [proposal])
             return <div key={i} className="rounded-lg border border-border p-3">

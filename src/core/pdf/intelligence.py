@@ -21,7 +21,7 @@ class OCR(Selection):
 
 
 class Searchable(OCR):
-    """Add an invisible OCR layer to one scan-only page, preserving the other pages."""
+    """Add invisible OCR to a scan, preserving native margin text and other pages."""
 
 
 class OCRPages(Pages):
@@ -30,7 +30,7 @@ class OCRPages(Pages):
 
 
 class SearchablePages(OCRPages):
-    """Add invisible OCR to 1–8 selected pages. Skip pages with existing text or no recognized lines."""
+    """Add invisible OCR to 1–8 selected pages. Skip native body text and empty results."""
 
 
 class Complex(Selection):
@@ -79,18 +79,19 @@ def execute(data: bytes, operation: str, params: dict) -> dict | bytes:
     if write and info['signed']:
         raise ValueError('signed_pdf')
     from .intel_ocr import Models, recognize
+    from .intelligence_hybrid import missing_text
     models = Models(_ROOT)
     if not batch:
-        result = recognize(data, models, args.page, args.bbox, args.min_confidence, write)
+        if not write:
+            return recognize(data, models, args.page, args.bbox, args.min_confidence, False)
+        result = missing_text(data, models, args.page, args.bbox, args.min_confidence)
         if result is None:
             raise ValueError('page already contains text')
-        if not write:
-            return result
         layers = [result]
     else:
         layers, report = [], []
         for number in pages:
-            result = recognize(data, models, number, None, args.min_confidence, True)
+            result = missing_text(data, models, number, minimum=args.min_confidence)
             if result is None:
                 report.append(dict(page=number, status='existing_text', text=''))
             elif not result['elements']:

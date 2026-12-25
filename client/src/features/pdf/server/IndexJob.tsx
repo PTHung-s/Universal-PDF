@@ -78,8 +78,8 @@ export function IndexJob({ url, version, pageCount, t, run, errorText }: {
   return <details ref={panel} className="mb-4 rounded-lg border border-border p-3">
     <summary className="cursor-pointer font-medium">{t('Document index', 'Chỉ mục tài liệu')}</summary>
     <p className="my-3 text-xs text-muted-foreground">{t(
-      'The server stores text blocks and their coordinates until deleted. Changing the PDF version makes this index unavailable. If configured, OCR runs automatically on pages without text.',
-      'Máy chủ lưu các khối văn bản và tọa độ cho đến khi bạn xóa. Khi phiên bản PDF thay đổi, bạn không thể dùng lại chỉ mục này. Nếu đã cấu hình, OCR tự chạy trên các trang không có văn bản.',
+      'The server stores text blocks and their coordinates until deleted. Changing the PDF version makes this index unavailable. When enabled, OCR also handles scans with short headers or footers.',
+      'Máy chủ lưu các khối văn bản và tọa độ cho đến khi bạn xóa. Khi phiên bản PDF thay đổi, bạn không thể dùng lại chỉ mục này. Khi bật OCR, hệ thống có thể đọc cả bản quét có đầu hoặc chân trang ngắn.',
     )}</p>
     {failure ? <div role="alert">{errorText(failure, t)}
       <button className={action} onClick={() => { setJob(undefined); setFailure(undefined) }}>{t('Retry', 'Thử lại')}</button>
