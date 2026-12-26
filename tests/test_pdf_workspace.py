@@ -254,18 +254,23 @@ def test_highlight_requires_supplied_page_geometry(client, monkeypatch):
         if question == 'wrong box':
             box[0] += 1
         params = {'page': 2 if question == 'wrong page' else 1, 'bbox': box}
-        return {'answer': 'Review', 'citations': [1], 'proposals': [
+        return {'answer': 'Review', 'citations': [1],
+                'evidence_ids': ['invented' if question == 'wrong id' else pages[1].split(' ', 1)[0]], 'proposals': [
             {'operation': 'pdf.highlight', 'params': params, 'label': 'Mark'}]}
 
     monkeypatch.setattr(assistant, 'ask', propose)
-    for question in ('wrong box', 'wrong page', 'exact'):
+    for question in ('wrong box', 'wrong page', 'wrong id', 'exact'):
         response = client.post(doc + '/ask', json=dict(question=question, pages=[1], expected_version=1))
         if question != 'exact':
             assert response.status_code == 502, response.text
-            assert 'ungrounded_highlight' in response.text
+            assert ('ungrounded_citation' if question == 'wrong id' else 'ungrounded_highlight') in response.text
     assert response.status_code == 200, response.text
     assert response.json()['sources'] == {'1': 'native'}
     command = response.json()['proposals'][0]
+    assert response.json()['version'] == 1
+    evidence, = response.json()['evidence']
+    assert evidence['page'] == 1 and evidence['element_id'].startswith('p1-')
+    assert evidence['bbox'] == command['params']['bbox']
     command.pop('label')
     preview = client.post(doc + '/preview', json=dict(expected_version=1, commands=[command]))
     assert preview.status_code == 200, preview.content[:100]

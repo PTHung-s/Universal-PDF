@@ -45,7 +45,8 @@ def excerpt(row, query, limit):
         remaining -= len(line) + 1
     chosen.sort()
     return {'page': row['page'], 'source': row['source'], 'text': '\n'.join(line for _, line, _ in chosen),
-            'boxes': [box for _, _, box in chosen]}
+            'boxes': [box for _, _, box in chosen],
+            'ids': [items[index][0] for index, _, _ in chosen]}
 
 
 def select(rows, question='', selection='', region=None):

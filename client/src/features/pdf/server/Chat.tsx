@@ -1,12 +1,12 @@
 import { RegionPicker } from './RegionPicker'
-import { toPdfBox, type PreviewPage, type Rect } from './region'
+import { previewBox, toPdfBox, type PreviewPage, type Rect } from './region'
 import { useState } from 'react'
 import { Eye, Send, Sparkles } from 'lucide-react'
 import { action, input, primary } from './ToolForm'
 import { pageList, title, type Command, type Translate } from './schema'
 
 type Proposal = Command & { label: string }
-export type Answer = { answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr' | 'hybrid'>; proposals: Proposal[] }
+export type Answer = { version: number; evidence: {page:number; element_id:string; bbox:Rect}[]; answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr' | 'hybrid'>; proposals: Proposal[] }
 type Exchange = Answer & { question: string; version: number }
 
 export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
@@ -16,6 +16,7 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
   review: (commands: Command[], label: string, dismissed?: () => void) => void
 }) {
   const [messages, setMessages] = useState<Exchange[]>([])
+  const [citation, setCitation] = useState<{answer: Answer; page:number; image:PreviewPage}>()
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState('1')
   const [selected, setSelected] = useState(false)
@@ -41,7 +42,9 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
       if (regional && (!image || pages.length !== 1 || rect[0]>=rect[2] || rect[1]>=rect[3])) return setError(t('Select a region first.', 'Hãy khoanh vùng trước.'))
       const region = regional && image ? toPdfBox(image, rect) : undefined
       if (await ask(question, pages, selected && !regional, region, answer => {
-        setMessages(rows => [{ ...answer, question, version }, ...rows])
+        if (answer.version !== version) return setError(t('Version changed. Ask again.', 'Phiên bản đã đổi. Hãy hỏi lại.'))
+        setCitation(undefined)
+        setMessages(rows => [{ ...answer, question }, ...rows])
       })) setQuery('')
     }}>
       <label className="block font-medium">{t('Pages for AI', 'Trang gửi cho AI')} <span className="text-xs font-normal text-muted-foreground">· {t('up to 12', 'tối đa 12')}</span>
@@ -65,7 +68,23 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
         <div className="rounded-lg bg-muted px-3 py-2"><small>v{row.version}</small> · {row.question}</div>
         <p className="whitespace-pre-wrap"><Sparkles size={15} className="mr-2 inline text-primary" />{row.answer}</p>
         {row.version === version ? <>
-          <div className="flex flex-wrap gap-1">{row.citations.map(page => <button className={`${action} bg-accent text-primary`} key={page} onClick={() => goTo(page)}>{t('Page', 'Trang')} {page}{row.sources?.[page] === 'hybrid' ? t(' · Text + OCR', ' · Chữ + OCR') : row.sources?.[page] === 'ocr' && ' · OCR'}</button>)}</div>
+          <div className="flex flex-wrap gap-1">{row.citations.map(page => <button className={`${action} bg-accent text-primary`} key={page} onClick={() => {
+            goTo(page)
+            setCitation(undefined)
+            if (citation?.answer === row && citation.page === page) return
+            if (row.evidence?.some(item => item.page === page)) {
+              void renderPage(page, image => setCitation({answer:row, page, image}))
+            }
+          }}>{t('Page', 'Trang')} {page}{row.sources?.[page] === 'hybrid' ? t(' · Text + OCR', ' · Chữ + OCR') : row.sources?.[page] === 'ocr' && ' · OCR'}</button>)}</div>
+          {citation?.answer === row && <figure className="relative overflow-hidden rounded border">
+            <img className="block w-full" alt={`${t('Cited page','Trang trích dẫn')} ${citation.page}`} src={`data:image/png;base64,${citation.image.data_base64}`} />
+            {row.evidence.filter(item => item.page === citation.page).map(item => {
+              const box = previewBox(citation.image, item.bbox)
+              if (!box) return null
+              const [x,y,u,v] = box
+              return <span key={item.element_id} aria-hidden="true" className="pointer-events-none absolute bg-yellow-300/40 outline outline-1 outline-amber-600" style={{left:`${100*x}%`,top:`${100*y}%`,width:`${100*(u-x)}%`,height:`${100*(v-y)}%`}} />
+            })}
+          </figure>}
           {row.proposals.map((proposal, i) => {
             const reject = () => dismiss(index, [proposal])
             return <div key={i} className="rounded-lg border border-border p-3">
@@ -85,6 +104,6 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
         </> : <small className="text-muted-foreground">{t('Earlier version. Ask again for updated references and edits.', 'Phiên bản cũ. Hỏi lại để cập nhật trích dẫn và chỉnh sửa.')}</small>}
       </article>)}
     </div>
-    {messages.length > 0 && <button className={action} onClick={() => setMessages([])}>{t('Clear conversation', 'Xóa hội thoại')}</button>}
+    {messages.length > 0 && <button className={action} onClick={() => {setMessages([]); setCitation(undefined)}}>{t('Clear conversation', 'Xóa hội thoại')}</button>}
   </div>
 }

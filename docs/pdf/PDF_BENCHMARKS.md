@@ -1,5 +1,7 @@
 # PDF worker baseline
 
+See the [Windows OCR measurements](OCR_BENCHMARK.md) for CPU, peak memory, latency and Vietnamese recognition failures.
+
 ## Reproduction
 
 Run from the platform root with the application and PDF dependencies installed.

@@ -365,7 +365,15 @@ async def ask(doc_id: UUID, request: Request, body: Question, user: Owner, db: D
                 if params['bbox'] not in bounds.get(params['page'], []):
                     raise HTTPException(502, 'ungrounded_highlight')
         await run_in_threadpool(store.replay_check, db, owner, doc, body.expected_version)
-        return {**result, 'sources': {row['page']: row['source'] for row in context['pages']}}
+        # Resolve IDs only against the selected chunks, never against model-supplied coordinates.
+        cited = {identifier: dict(page=row['page'], element_id=identifier, bbox=box)
+                 for row in context['pages'] if row['page'] in result['citations']
+                 for identifier, box in zip(row['ids'], row['boxes'], strict=True)}
+        ids = result.pop('evidence_ids', [])
+        if any(identifier not in cited for identifier in ids):
+            raise HTTPException(502, 'ungrounded_citation')
+        return {**result, 'version': body.expected_version, 'evidence': [cited[key] for key in ids],
+                'sources': {row['page']: row['source'] for row in context['pages']}}
     except assistant.AssistantError as exc:
         raise HTTPException(502, 'assistant_failed') from exc
     finally:

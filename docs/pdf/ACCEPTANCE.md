@@ -80,7 +80,7 @@ Each status applies to the adjacent item. Generated PDFs exercise real readers. 
 | Performance item | Evidence and scope |
 |---|---|
 | Initial load N · First visible page N · Scroll responsiveness N | Browser E2E **B** in the recorded report due to unavailable browser tester. Worker render time excludes browser paint. |
-| Memory N · CPU N · OCR speed N | No resource profile or recognition timing in the worker baseline. |
+| Memory P · CPU P · OCR speed P | [Three isolated worker runs](OCR_BENCHMARK.md) measured one scan. Concurrent and browser measurements remain open. |
 | Extraction speed V · Export speed P | Benchmark measures last-page reads and rotated PDF generation. Persistence and download excluded. |
 | Concurrent user throughput N · LLM token consumption N | Single sequential owner, no model invocation. |
 
@@ -122,7 +122,7 @@ Use the [PowerShell setup](../../README.md) for `$python`, a fresh local token a
 | Shared human and AI state | P | Synced revision checks exist. Unsynced edits stay local. |
 | AI retrieves real content | P | `workspace` checks extracted region evidence before model invocation. |
 | AI performs supported edits | P | Restricted proposals require human approval. Live model **B** pending a configured local endpoint. |
-| AI preview and revert | P | Preview and history tested separately. Verify the full browser workflow. |
+| AI preview and revert | P | The intercepted highlight flow covers approval, reopen, restore and stale write rejection. Verify the full browser workflow. |
 | Unsupported operations clearly communicated | P | Catalog filtering and structured errors exist. Check messages in both locales. |
 | Responsive large files | U | 501-page worker timings omit interactive latency. |
 | User isolation | P | Owner checks tested with separate identities. One local token grants access to all local documents. |

@@ -1,5 +1,9 @@
 # PDF tools for agents
 
+## Citation regions
+
+The model can return `evidence_ids` with up to 24 unique element IDs. The API checks each against the excerpts on cited pages after region filtering, ranking and truncation. Unknown IDs fail with HTTP 502 `ungrounded_citation`. The response includes the document `version` and `evidence` entries with `page`, `element_id` and a PDF `bbox` from the selected block. The chat renders the matching revision on demand and overlays these boxes without writing annotations. Missing IDs leave page navigation available. IDs establish location only. Readers must check whether the cited text supports the answer.
+
 Discovery includes [signature checks](SIGNATURES.md) and [archival tools](ARCHIVAL.md) when supported. These do not expand the model write allowlist. [Persistent indexing](INDEX_JOBS.md) is an explicit user action.
 
 Use the [authenticated API](PDF_API.md) with the document owner's authorization. Keep credentials, file handles, writes and approval state in the host application. The toolkit is an HTTP catalog. The built-in assistant only answers and suggests edits.

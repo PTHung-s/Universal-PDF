@@ -1,5 +1,9 @@
 # PDF Studio verification
 
+## Citation regions
+
+`npm test` passed 61 cases including four rotations at two scales, crop offsets and clipping. TypeScript and the production build passed. `python -m pytest tests/test_pdf_workspace.py tests/test_pdf_assistant.py tests/test_pdf_index_jobs.py -q` passed 50 cases with one AnyIO warning. A subsequent assistant-only run passed 29 cases including duplicate, oversized and non-string evidence lists. Counts overlap. Model traffic was intercepted. See [OCR results](OCR_BENCHMARK.md) for the language issue.
+
 Tested on Windows 11 with Python 3.12, JDK 17, Node 24 and Next.js 16.1.1. Files were generated locally. The browser UI and public infrastructure remain unqualified. Run from the repository root after [setup](PDF_DEPLOYMENT.md). Use a disposable database and test credentials only.
 
 ## Camera scans, multi-page comparisons and hybrid OCR

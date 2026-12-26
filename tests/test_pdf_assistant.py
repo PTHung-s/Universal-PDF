@@ -161,3 +161,12 @@ async def test_invalid_context_sends_nothing(local, changes):
     with pytest.raises(assistant.AssistantError, match="assistant_invalid_context"):
         await ask(**changes)
     assert not local.requests
+
+
+async def test_evidence_ids_are_bounded_unique_strings(local):
+    local.reply['evidence_ids'] = ['p2-block-1']
+    assert (await ask())['evidence_ids'] == ['p2-block-1']
+    for invalid in (['p2-block-1'] * 2, [1], [f'p2-block-{i}' for i in range(25)]):
+        local.reply['evidence_ids'] = invalid
+        with pytest.raises(assistant.AssistantError, match='assistant_invalid_response'):
+            await ask()

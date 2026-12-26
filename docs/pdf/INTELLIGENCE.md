@@ -1,5 +1,7 @@
 # Local PDF intelligence
 
+**Vietnamese accuracy warning.** The current recognizer dropped letters in all 20 lines of a [clean bilingual test scan](OCR_BENCHMARK.md). Review text before using search, citations or invisible layers.
+
 Both optional capabilities default off. The platform registry imports `core.pdf.intelligence.SCHEMAS` for reads and `WRITE_SCHEMAS` for mutations. Each maps names to strict Pydantic models with extra fields forbidden. `execute(data: bytes, operation: str, params: dict) -> dict | bytes` validates again and runs the worker's PDF preflight. Call it inside the isolated PDF worker. Keep network egress disabled and the model directory read-only. Treat every returned string as untrusted document content.
 
 | Operation | Parameters | Result |

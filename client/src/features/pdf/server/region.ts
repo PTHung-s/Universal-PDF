@@ -9,3 +9,18 @@ export function toPdfBox(page: PreviewPage, rect: Rect): Rect {
   const [u, v] = point(rect[2], rect[3])
   return [Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v)]
 }
+
+// Map a PDF block back onto the responsive image without changing the document.
+export function previewBox(page: PreviewPage, box: Rect): Rect | undefined {
+  const [a,b,c,d,e,f] = page.pixels_to_pdf
+  const det = a*d - b*c
+  if (!det || page.width <= 0 || page.height <= 0) return
+  const point = (x:number, y:number) => [
+    (d*(x-e) - c*(y-f)) / det / page.width,
+    (a*(y-f) - b*(x-e)) / det / page.height,
+  ]
+  const [x,y] = point(box[0], box[1]), [u,v] = point(box[2], box[3])
+  const left = Math.max(0, Math.min(x,u)), top = Math.max(0, Math.min(y,v))
+  const right = Math.min(1, Math.max(x,u)), bottom = Math.min(1, Math.max(y,v))
+  if (right > left && bottom > top) return [left, top, right, bottom]
+}

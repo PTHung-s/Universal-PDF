@@ -1,5 +1,7 @@
 # PDF Studio progress
 
+[Citation regions](PDF_AGENT_TOOLS.md) and [OCR measurements](OCR_BENCHMARK.md) are available. The local recognizer lost Vietnamese letters on a clean scan. Validate the output manually. Browser testing and live inference remain open.
+
 See the [acceptance checklist](ACCEPTANCE.md) for remaining work. Camera or album input supports four-corner correction, grayscale and contrast. Scans stay in browser memory until saved or shared. Each JPEG, PNG or WebP input is limited to 24 MiB and 32 MP. Working images use a maximum edge of 2400 pixels. A scan holds up to 30 JPEG pages totaling 64 MiB. Camera selection depends on the device. Revision comparisons accept up to 12 pages such as `1-3, 5`, with a printable report and a 16 MiB encoded preview cap.
 
 The standalone API supports [saved page indexes](INDEX_JOBS.md), [checked archival conversion](ARCHIVAL.md), [signature integrity](SIGNATURES.md) and [substring replacement](PDFBOX.md). The [Docling](DOCLING.md) and [OpenDataLoader](ODL.md) experiments are disabled in normal installations.
