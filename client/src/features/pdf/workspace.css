@@ -116,6 +116,7 @@
 .ps-approval strong { margin-right:auto; overflow-wrap:anywhere }
 .ps-body { display:flex; flex:1; min-height:0; position:relative }
 .ps-canvas { min-width:0; min-height:0; flex:1; background:var(--muted) }
+.ps-rail[hidden],.ps-panel[hidden] { display:none }
 .ps-rail,.ps-panel { border-left:1px solid var(--line); background:var(--paper) }
 .ps-rail { padding:10px 5px; display:flex; flex-direction:column; gap:5px; width:76px; overflow:auto }
 .ps-rail button { font-size:11px; font-weight:550; line-height:1.25; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; border-radius:9px; padding:8px 1px; min-height:60px; color:var(--quiet) }
@@ -152,8 +153,14 @@
   .ps-body { flex-direction:column }
   .ps-panel { position:absolute; z-index:5; inset:0 0 calc(64px + env(safe-area-inset-bottom)) auto; box-shadow:-10px 0 24px #0001 }
   .ps-rail { flex-direction:row; width:100%; height:calc(64px + env(safe-area-inset-bottom)); border-left:0; border-top:1px solid var(--line); padding:3px 3px calc(3px + env(safe-area-inset-bottom)); gap:0 }
-  .ps-rail button { flex:1; min-height:0; padding:7px 1px }
+  .ps-rail button { flex:1 0 58px; min-height:0; padding:7px 1px }
+  .ps-rail { flex-shrink:0 }
+  .ps-panel { max-height:100%; overscroll-behavior:contain }
+  .ps-scroll { min-width:0; overflow-wrap:anywhere }
+  :is(.ps-scroll,.ps-launch) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),select,textarea) { font-size:16px; min-height:42px }
   .ps-bar { padding:6px; gap:2px }
+  .ps-bar .ps-icon,.ps-panel>header .ps-icon { min-height:42px; width:40px }
+  .ps-bar .ps-primary { min-height:42px }
   .ps-bar .ps-primary { padding:0 11px; margin-left:3px }
   .ps-bar .ps-primary span,.ps-file-icon,.ps-divider { display:none }
   .ps-approval { font-size:12px; gap:8px }

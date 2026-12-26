@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useTheme } from "next-themes"
-import { ArrowLeft, FolderOpen, Check, Cloud, FilePlus2, Globe2, Merge, Scissors, RotateCw, Crop, Image as Picture, ListOrdered, Download, Files, FileText, History as Clock, Layers3, LoaderCircle, Moon, Redo2, ScanText, ShieldCheck, SlidersHorizontal, Sun, Undo2, X } from "lucide-react"
+import { PanelRightClose, PanelRightOpen, ArrowLeft, FolderOpen, Check, Cloud, FilePlus2, Globe2, Merge, Scissors, RotateCw, Crop, Image as Picture, ListOrdered, Download, Files, FileText, History as Clock, Layers3, LoaderCircle, Moon, Redo2, ScanText, ShieldCheck, SlidersHorizontal, Sun, Undo2, X } from "lucide-react"
 import { Viewer, type ViewerHandle } from "./viewer"
 import { clearDraft, recoverDraft, saveDraft } from "./draft"
 import { append, inspectFile, pdfFile, type History } from "./history"
@@ -151,6 +151,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
   const [dirty,setDirty] = useState(false)
   const [message,setMessage] = useState("")
   const [pending,setPending] = useState<Preview>()
+  const reviewing = useRef(false)
   const [before,setBefore] = useState(false)
   const [reviewed,setReviewed] = useState(false)
   const [busy,setBusy] = useState(false)
@@ -199,7 +200,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
     setDirty(false);setMessage("");setHistory(next);changed();capture.current=undefined
   }
   function apply(bytes:Uint8Array,label:string) {
-    if (revision !== epoch.current || (dirty && capture.current?.version!==revision)) return setMessage(conflict)
+    if (reviewing.current || revision !== epoch.current || (dirty && capture.current?.version!==revision)) return setMessage(conflict)
     const base = dirty && capture.current ? append(history,{file:capture.current.file,label:t("Chú thích & biểu mẫu","Annotations & forms")}) : history
     move(append(base,{file:pdfFile(bytes,file.name),label}))
   }
@@ -235,25 +236,44 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
       if (epoch.current !== pending.revision) return setMessage(conflict)
       const bytes = new Uint8Array(await pending.file.arrayBuffer())
       await pending.accept()
+      reviewing.current=false
       apply(bytes,pending.label);setPending(undefined)
     } catch {setMessage(error)} finally {setBusy(false)}
   }
   const props = {lang,snapshot,apply,name:file.name}
   const title = panels.find(([id])=>id===panel)
-  const [serverOpened,setServerOpened] = useState(!!resume)
+  const [opened,setOpened] = useState<Partial<Record<Panel,boolean>>>(()=>({server:!!resume, ...(panel ? {[panel]:true} : {})}))
+  const [reading,setReading] = useState(false)
+  const collapse = useRef<HTMLButtonElement>(null)
+  const rail = useRef<HTMLElement>(null)
+  const scroll = useRef<HTMLDivElement>(null)
+  const toggleLabel = reading ? t("Hiện công cụ","Show tools") : t("Ẩn công cụ","Hide tools")
+  useEffect(()=>{
+    if (pending || reading || !panel) return
+    if (scroll.current) scroll.current.scrollTop = 0
+    collapse.current?.focus({preventScroll:true})
+  },[panel, pending, reading])
+  function closePanel() {
+    rail.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
+    setPanel(undefined)
+  }
   return <main className="ps-editor">
     <header className="ps-bar">
       <button className="ps-icon" disabled={busy||!!pending} title={t("Đóng tài liệu","Close document")} onClick={()=>{if(!unsaved||confirm(t("Đóng tài liệu chưa tải xuống?","Close without downloading?"))) close()}}><ArrowLeft/></button>
       <FileText className="ps-file-icon"/><div className="ps-name"><strong title={file.name}>{file.name}</strong><small>{saved===revision && autosave ? t("Đã lưu nháp","Draft saved") : unsaved ? t("Chưa tải xuống","Not downloaded") : `${(active.file.size/1048576).toFixed(2)} MiB`}</small></div>
       <button className="ps-icon" disabled={busy||!!pending||(!dirty&&!history.index)} title={t("Hoàn tác phiên bản","Undo version")} onClick={()=>void jump(history.index-(dirty?0:1))}><Undo2/></button>
       <button className="ps-icon" disabled={busy||!!pending||dirty||history.index===history.entries.length-1} title={t("Làm lại phiên bản","Redo version")} onClick={()=>void jump(history.index+1)}><Redo2/></button>
-      <span className="ps-divider"/><ThemeSwitch lang={lang}/>
+      <span className="ps-divider"/>
+      {!pending && <button className="ps-icon" title={toggleLabel} aria-label={toggleLabel} aria-controls="pdf-tools" aria-expanded={!reading} onClick={()=>setReading(value=>!value)}>
+        {reading ? <PanelRightOpen/> : <PanelRightClose/>}
+      </button>}
+      <ThemeSwitch lang={lang}/>
       <button className="ps-primary" disabled={!ready||busy||!!pending} aria-label={t("Tải bản sao","Download copy")} onClick={()=>void download()}><Download/><span>{t("Tải bản sao","Download copy")}</span></button>
     </header>
     {message && <div role="alert" className="ps-alert">{message}<button className="ps-icon" aria-label={t("Đóng","Dismiss")} onClick={()=>setMessage("")}><X/></button></div>}
     {pending && <div className="ps-approval"><strong>{pending.label}</strong>
       <button onClick={()=>setBefore(!before)}>{before?t("Xem sau","Show after"):t("Xem trước khi sửa","Show original")}</button>
-      <button disabled={busy} onClick={()=>{pending.reject();setPending(undefined)}}>{t("Từ chối","Reject")}</button>
+      <button disabled={busy} onClick={()=>{pending.reject();reviewing.current=false;setPending(undefined)}}>{t("Từ chối","Reject")}</button>
       <button className="ps-primary" disabled={busy||!reviewed||before} onClick={()=>void approve()}><Check/>{t("Chấp nhận","Accept")}</button>
     </div>}
     <div className="ps-body">
@@ -263,14 +283,20 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
         </div>
         {pending && <div hidden={before} className="h-full"><Viewer file={pending.file} lang={lang} onReady={()=>setReviewed(true)} onDirty={()=>{setReviewed(false);setMessage(t("Bản xem thử đã thay đổi. Hãy từ chối và xem lại.","Preview was edited. Reject and preview again."))}} onError={setMessage}/></div>}
       </div>
-      <aside hidden={!panel||!!pending} className="ps-panel">
-        <header><strong>{title?.[lang==="vi"?2:3]}</strong><button className="ps-icon" aria-label={t("Thu gọn","Collapse")} onClick={()=>setPanel(undefined)}><X/></button></header>
-        <div className="ps-scroll" inert={!ready || busy} aria-busy={!ready || busy}>
-          {panel==="local" && <LocalTools key={loadId} {...props} initialTool={operation} onToolChange={setOperation}/>}
-          {panel==="convert" && <ConvertTools {...props}/>}
-          {panel==="batch" && <BatchTools lang={lang}/>}
-          {serverOpened && <div hidden={panel!=="server"}><ServerTools {...props} resume={resume} revision={revision} selection={async()=>await viewer.current?.selection()??""} goTo={page=>viewer.current?.goTo(page)}
-            preview={(bytes,label,accept,reject)=>{if(revision!==epoch.current){reject();return setMessage(conflict)}setReviewed(false);setBefore(false);setPending({file:pdfFile(bytes,file.name),label,accept,reject,revision})}}/></div>}
+      <aside id="pdf-panel" aria-labelledby="pdf-panel-title" hidden={reading||!panel||!!pending} className="ps-panel"
+        onKeyDown={event=>{
+          if (event.key!=="Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return
+          if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable=true], [role=combobox], [role=dialog], dialog')) return
+          event.preventDefault()
+          closePanel()
+        }}>
+        <header><strong id="pdf-panel-title">{title?.[lang==="vi"?2:3]}</strong><button className="ps-icon" aria-label={t("Thu gọn","Collapse")} ref={collapse} onClick={closePanel}><X/></button></header>
+        <div ref={scroll} className="ps-scroll" inert={!ready || busy} aria-busy={!ready || busy}>
+          {opened.local && <div hidden={panel!=="local"}><LocalTools key={loadId} {...props} initialTool={operation} onToolChange={setOperation}/></div>}
+          {opened.convert && <div hidden={panel!=="convert"}><ConvertTools {...props}/></div>}
+          {opened.batch && <div hidden={panel!=="batch"}><BatchTools lang={lang}/></div>}
+          {opened.server && <div hidden={panel!=="server"}><ServerTools {...props} resume={resume} revision={revision} selection={async()=>await viewer.current?.selection()??""} goTo={page=>viewer.current?.goTo(page)}
+            preview={(bytes,label,accept,reject)=>{if(revision!==epoch.current){reject();return setMessage(conflict)}reviewing.current=true;setReviewed(false);setBefore(false);setPending({file:pdfFile(bytes,file.name),label,accept,reject,revision})}}/></div>}
           {panel==="history" && <div className="ps-history">
             <label><input type="checkbox" checked={autosave} onChange={e=>{setAutosave(e.target.checked);if(!e.target.checked){setSaved(0);void clearDraft().catch(()=>setMessage(error))}}}/>{t("Tự lưu bản nháp","Autosave a draft in this tab")}</label>
             <p>{t("Nháp giữ 24 giờ trong thẻ này. Tải bản sao trước khi đóng thẻ.","Reload this tab within 24 hours to recover. Closing it discards the key. Download a copy to keep it.")}</p>
@@ -279,7 +305,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
           </div>}
         </div>
       </aside>
-      {!pending && <nav className="ps-rail" aria-label={t("Công cụ PDF","PDF tools")}>{panels.map(([id,Icon,vi,en])=><button key={id} disabled={!ready||busy} aria-pressed={panel===id} title={t(vi,en)} onClick={()=>{if(id==="server")setServerOpened(true);setPanel(panel===id?undefined:id)}}><Icon/><span>{t(vi,en)}</span></button>)}</nav>}
+      {!pending && <nav id="pdf-tools" ref={rail} hidden={reading} className="ps-rail" aria-label={t("Công cụ PDF","PDF tools")}>{panels.map(([id,Icon,vi,en])=><button key={id} disabled={!ready||busy} aria-controls="pdf-panel" aria-expanded={panel===id} aria-pressed={panel===id} title={t(vi,en)} onClick={()=>{setOpened(old=>({...old,[id]:true}));setPanel(panel===id?undefined:id)}}><Icon/><span>{t(vi,en)}</span></button>)}</nav>}
     </div>
   </main>
 }

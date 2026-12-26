@@ -1,5 +1,7 @@
 # PDF Studio progress
 
+The editor can hide the tool rail and its active panel together. Opened panels stay mounted when switching tools, so in-progress jobs can continue and selected files can remain in memory until the document closes. A new document load resets local editing fields. Pending approval blocks unrelated local writes. Check on a device that Escape outside form controls returns focus to the tool button, switching panels preserves inputs, the reading toggle restores the panel, and the phone toolbar leaves room for the document title. These interactions still need browser verification.
+
 [Citation regions](PDF_AGENT_TOOLS.md) and [OCR measurements](OCR_BENCHMARK.md) are available. The local recognizer lost Vietnamese letters on a clean scan. Validate the output manually. Browser testing and live inference remain open.
 
 See the [acceptance checklist](ACCEPTANCE.md) for remaining work. Camera or album input supports four-corner correction, grayscale and contrast. Scans stay in browser memory until saved or shared. Each JPEG, PNG or WebP input is limited to 24 MiB and 32 MP. Working images use a maximum edge of 2400 pixels. A scan holds up to 30 JPEG pages totaling 64 MiB. Camera selection depends on the device. Revision comparisons accept up to 12 pages such as `1-3, 5`, with a printable report and a 16 MiB encoded preview cap.
