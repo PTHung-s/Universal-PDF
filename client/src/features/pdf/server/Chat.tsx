@@ -3,7 +3,18 @@ import { previewBox, toPdfBox, type PreviewPage, type Rect } from './region'
 import { useState } from 'react'
 import { Eye, Send, Sparkles } from 'lucide-react'
 import { action, input, primary } from './ToolForm'
-import { pageList, title, type Command, type Translate } from './schema'
+import { pageList, title, toolTitle, type Command, type Translate } from './schema'
+
+function Parameters({ value, t }: {value:unknown; t:Translate}) {
+  if (Array.isArray(value)) return <ol className="list-decimal pl-4">{value.map((v,i) =>
+    <li key={i}><Parameters value={v} t={t}/></li>)}</ol>
+  if (value && typeof value === 'object') return <dl>{Object.entries(value).map(([key,item]) =>
+    <div key={key} className="my-1"><dt className="font-medium">{title(key)}</dt>
+      <dd className="whitespace-pre-wrap break-words"><Parameters value={item} t={t}/></dd>
+    </div>)}</dl>
+  if (typeof value === 'boolean') return value ? t('Yes','Có') : t('No','Không')
+  return String(value ?? '—')
+}
 
 type Proposal = Command & { label: string }
 export type Answer = { version: number; evidence: {page:number; element_id:string; bbox:Rect}[]; answer: string; citations: number[]; sources?: Record<number, 'native' | 'ocr' | 'hybrid'>; proposals: Proposal[] }
@@ -58,7 +69,12 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
         void renderPage(page, setImage)
       }}>{t('Load page to select region', 'Tải trang để khoanh vùng')}</button>)}
       <label className="flex items-center gap-2 text-xs"><input type="checkbox" disabled={regional} checked={selected && !regional} onChange={e => setSelected(e.target.checked)} />{t('Include selected text', 'Kèm văn bản đã chọn')}</label>
-      <textarea aria-label={t('Question', 'Câu hỏi')} rows={3} className={input} maxLength={2000} required value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Summarize, explain or suggest edits…', 'Tóm tắt, giải thích hoặc đề xuất chỉnh sửa…')} />
+      <textarea onKeyDown={event=>{
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          event.currentTarget.form?.requestSubmit()
+        }
+      }} aria-keyshortcuts="Control+Enter Meta+Enter" aria-label={t('Question', 'Câu hỏi')} rows={3} className={input} maxLength={2000} required value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Summarize, explain or suggest edits…', 'Tóm tắt, giải thích hoặc đề xuất chỉnh sửa…')} />
       <p className="text-xs text-muted-foreground">{t('Your question and chosen content go to the configured AI provider. Review answers and edits before using them.', 'Câu hỏi và nội dung bạn chọn sẽ được gửi đến nhà cung cấp AI. Hãy kiểm tra câu trả lời và các chỉnh sửa.')}</p>
       {error && <p className="text-destructive" role="alert">{error}</p>}
       <button disabled={!query.trim()} type="submit" className={`${primary} w-full`}><Send size={14} />{t('Ask about PDF', 'Hỏi về PDF')}</button>
@@ -90,8 +106,8 @@ export function Chat({ t, version, pageCount, goTo, ask, review, renderPage }: {
             return <div key={i} className="rounded-lg border border-border p-3">
               <p className="font-medium">{proposal.label}</p>
               <details className="my-2 text-xs text-muted-foreground">
-                <summary className="cursor-pointer">{title(proposal.operation)}</summary>
-                <pre className="whitespace-pre-wrap">{JSON.stringify(proposal.params, null, 2)}</pre>
+                <summary className="cursor-pointer">{toolTitle(proposal.operation,t)}</summary>
+                <Parameters value={proposal.params} t={t}/>
               </details>
               <button className={`${action} text-primary`} onClick={() => review([proposal], proposal.label, reject)}><Eye size={14} />{t('Preview', 'Xem trước')}</button>
               <button className={action} onClick={reject}>{t('Reject', 'Từ chối')}</button>

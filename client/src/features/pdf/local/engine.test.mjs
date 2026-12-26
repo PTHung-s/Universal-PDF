@@ -268,3 +268,26 @@ test('blank review removes only explicitly selected, still empty pages', async (
   empty.addPage()
   await assert.rejects(run('removeBlank', { range: '1' }, await empty.save()), /empty/)
 })
+
+test('angled watermark respects visible bounds on rotated pages', async () => {
+  const args = { ...stamp, position: 'top', angle: '-35', text: 'Draft' }
+  assert.equal((await read(run('watermark', args))).getPageCount(), 5)
+  await assert.rejects(run('watermark', { ...args, angle: '100' }), /input/)
+  await assert.rejects(run('watermark', { ...args, size: '200' }), /bounds/)
+})
+
+test('PDFium paints every line of inserted text, including Vietnamese', async () => {
+  const doc = await PDFDocument.create()
+  doc.addPage([320,160])
+  const first = await run('text', { ...stamp, size:'20', text:'Public report', y:'90' }, await doc.save())
+  const second = await run('text', { ...stamp, size:'20', text:'Thử nghiệm tiếng Việt' }, first.bytes)
+  const rendered = spawnSync(python, ['-c', `
+import sys,pypdfium2 as pdfium
+doc = pdfium.PdfDocument(sys.stdin.buffer.read())
+image = doc[0].render().to_pil().convert('L')
+for y,minimum in [(70,90),(125,140)]:
+    ink = sum(any(image.getpixel((x,j)) < 215 for j in range(y-24,y+7)) for x in range(image.width))
+    assert ink >= minimum, (ink,minimum)
+`], {input:second.bytes})
+  assert.equal(rendered.status, 0, rendered.stderr.toString())
+})

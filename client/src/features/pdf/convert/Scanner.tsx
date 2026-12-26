@@ -77,7 +77,7 @@ export function Scanner({files,setFiles,t,run,pending,setPending}:Props) {
       <div className="relative mx-auto max-w-full" style={{width:`${45*(w+1)/(h+1)}dvh`}}>
         <canvas ref={source} className="block h-auto w-full"/>
         {pending && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
-          <polygon points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="#2563eb18" stroke="#2563eb" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+          <polygon points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="var(--primary)" fillOpacity=".1" stroke="var(--primary)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
         </svg>}
         {points.map(({x,y},i)=><button type="button" key={i} aria-label={labels[i]} title={labels[i]}
           className="absolute grid size-9 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full"
@@ -91,7 +91,7 @@ export function Scanner({files,setFiles,t,run,pending,setPending}:Props) {
             if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return
             e.preventDefault(); const step=e.shiftKey?10:1
             move(i,x+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),y+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0))
-          }}><span className="size-5 rounded-full border-2 border-white bg-blue-600 shadow"/></button>)}
+          }}><span className="size-5 rounded-full border-2 border-white bg-primary shadow"/></button>)}
       </div>
     </div>
     {pending && <>

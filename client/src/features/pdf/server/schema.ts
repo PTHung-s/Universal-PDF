@@ -101,5 +101,12 @@ const viNames: Record<string, string> = {
 }
 
 export function toolTitle(key: string, t: Translate) {
-  return t(title(key), viNames[key.replace(/^pdf\./, '')] || title(key))
+  const name = key.replace(/^pdf\./, '')
+  const english: Record<string,string> = {
+    ocr: 'Recognize text (OCR)', ocr_pages: 'Recognize multiple pages (OCR)',
+    make_searchable: 'Make page searchable', make_searchable_pages: 'Make pages searchable',
+    verify_signatures: 'Verify digital signatures', validate_pdfa: 'Check PDF/A', convert_pdfa: 'Convert to PDF/A',
+    to_docx: 'Export to Word', to_pptx: 'Export to PowerPoint',
+  }
+  return t(english[name] || title(key), viNames[name] || title(key))
 }

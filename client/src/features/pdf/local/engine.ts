@@ -530,7 +530,8 @@ export async function execute(
   }
   const font = async () => {
     doc.registerFontkit(fontkit)
-    return doc.embedFont(await readFont(), { subset: true })
+    // Subsetting this Noto Sans build preserves extracted text but drops visible glyphs.
+    return doc.embedFont(await readFont(), { features: { liga: false, clig: false } })
   }
   if (op === 'initialView') {
     setInitialView(doc, a)
@@ -744,15 +745,29 @@ export async function execute(
           )
           const size = number('size', 1, 500),
             width = typeface.widthOfTextAtSize(text, size)
+          if (op === 'watermark') {
+            const angle = a.angle ? number('angle', -90, 90) : 0
+            const radians = angle * Math.PI / 180
+            const cos = Math.cos(radians), sin = Math.sin(radians)
+            const centerY = v.height * (a.position === 'top' ? .75 : a.position === 'bottom' ? .25 : .5)
+            const halfHeight = (Math.abs(width * sin) + size * cos) / 2
+            check(width * cos + Math.abs(size * sin) <= v.width + .01 &&
+              halfHeight <= Math.min(centerY, v.height - centerY) + .01, 'bounds')
+            p.drawText(text, {
+              x: (v.width - width * cos + size * sin) / 2,
+              y: centerY - (width * sin + size * cos) / 2,
+              size, color, opacity, font: typeface, rotate: degrees(angle),
+            })
+            p.pushOperators(popGraphicsState())
+            continue
+          }
           const manual = op === 'text' || op === 'link'
           const x = manual ? number('x') : (v.width - width) / 2
           const y = manual
             ? number('y')
             : op === 'header'
               ? v.height - size - 18
-              : op === 'watermark'
-                ? (v.height - size) / 2
-                : 18
+              : 18
           check(x >= 0 && y >= 0 && x + width <= v.width + 0.01 && y + size <= v.height, 'bounds')
           p.drawText(text, { x, y, size, color, opacity, font: typeface })
           if (op === 'link') {

@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useTheme } from "next-themes"
-import { PanelRightClose, PanelRightOpen, ArrowLeft, FolderOpen, Check, Cloud, FilePlus2, Globe2, Merge, Scissors, RotateCw, Crop, Image as Picture, ListOrdered, Download, Files, FileText, History as Clock, Layers3, LoaderCircle, Moon, Redo2, ScanText, ShieldCheck, SlidersHorizontal, Sun, Undo2, X } from "lucide-react"
-import { Viewer, type ViewerHandle } from "./viewer"
+import { Search, Stamp, Type, LayoutGrid, Trash2, PanelRightClose, PanelRightOpen, ArrowLeft, FolderOpen, Check, Cloud, FilePlus2, Globe2, Merge, Scissors, RotateCw, Crop, Image as Picture, ListOrdered, Download, Files, FileText, History as Clock, Layers3, LoaderCircle, Moon, Redo2, ScanText, ShieldCheck, SlidersHorizontal, Sun, Undo2, X } from "lucide-react"
+import { Viewer, type PageSource, type ViewerHandle } from "./viewer"
 import { clearDraft, recoverDraft, saveDraft } from "./draft"
 import { append, inspectFile, pdfFile, type History } from "./history"
 import type { Resume } from "./server"
 import { DocumentArt } from "./document-art"
-import type { Tool } from "./local/model"
+import { tools, type Tool } from "./local/model"
 import "./workspace.css"
 
 const shortcuts = [
@@ -18,10 +18,18 @@ const shortcuts = [
   ["rotate", RotateCw, "Xoay trang", "Rotate pages"],
   ["crop", Crop, "Cắt lề", "Crop pages"],
   ["numbers", ListOrdered, "Đánh số trang", "Page numbers"],
+  ["order", LayoutGrid, "Sắp xếp", "Reorder"],
+  ["delete", Trash2, "Xóa trang", "Delete pages"],
+  ["text", Type, "Thêm chữ", "Add text"],
+  ["watermark", Stamp, "Hình mờ", "Watermark"],
   ["convert", Picture, "PDF sang ảnh", "PDF to image"],
 ] as const
 
-type Shortcut = typeof shortcuts[number][0]
+type Shortcut = Tool | "convert"
+
+function normalize(value:string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("đ","d")
+}
 
 
 const Recent = dynamic(() => import("./server/Recent").then(m => m.Recent), {ssr:false})
@@ -55,20 +63,26 @@ export function PdfWorkspace({ lang = "vi" }: { lang?: Language }) {
   const t = (vi:string,en:string) => lang === "vi" ? vi : en
   const input = useRef<HTMLInputElement>(null)
   const intent = useRef<Shortcut | undefined>(undefined)
+  const [search,setSearch] = useState("")
+  const [extras,setExtras] = useState<File[]>([])
   const [shortcut,setShortcut] = useState<Shortcut>()
   function choose(tool?: Shortcut) {
     intent.current = tool
-    input.current?.click()
+    if (input.current) {
+      input.current.multiple = !tool || tool === "merge"
+      input.current.click()
+    }
   }
   const [file,setFile] = useState<File>()
   const [draft,setDraft] = useState<File|null>()
   const [resume,setResume] = useState<Resume>()
   const [mode,setMode] = useState<"open"|"create"|"batch"|"recent">("open")
+  const [visited,setVisited] = useState({create:false, batch:false})
   const [drag,setDrag] = useState(false)
   const [message,setMessage] = useState("")
   const [loading,setLoading] = useState(false)
   useEffect(() => { recoverDraft().then(setDraft).catch(() => setDraft(null)) }, [])
-  async function open(source?:File, saved?:Resume, tool?:Shortcut) {
+  async function open(source?:File, saved?:Resume, tool?:Shortcut, more:File[] = []) {
     if (!source || loading) return
     setLoading(true); setMessage("")
     try {
@@ -76,13 +90,24 @@ export function PdfWorkspace({ lang = "vi" }: { lang?: Language }) {
       if (check === "size") return setMessage(t("Tệp vượt quá 128 MiB.","File exceeds 128 MiB."))
       if (check === "format") return setMessage(t("Hãy chọn tệp PDF hợp lệ.","Choose a valid PDF file."))
       if (check === "signature" && !confirm(t("Tệp có thể có chữ ký số. Chỉnh sửa có thể làm mất hiệu lực chữ ký. Giữ bản gốc và mở bản sao?", "Possible digital signature. Edits may invalidate it. Keep the original and open a copy?"))) return
+      setExtras(more)
       setShortcut(tool)
       setResume(saved)
       setFile(source)
     } catch { setMessage(t("Không đọc được tệp.","Unable to read the file.")) }
     finally { setLoading(false) }
   }
-  if (file) return <Editor shortcut={shortcut} file={file} lang={lang} resume={resume} close={() => {setResume(undefined);setFile(undefined); setMode("open");recoverDraft().then(setDraft).catch(()=>setDraft(null))}} />
+  function openFiles(files: FileList | null, tool?: Shortcut) {
+    const [first, ...more] = Array.from(files ?? [])
+    void open(first, undefined, more.length ? "merge" : tool, more)
+  }
+  const query = normalize(search.trim())
+  const matches = (Object.keys(tools) as Tool[]).filter(key => {
+    const quick = shortcuts.find(([id]) => id === key)
+    return normalize([...tools[key],quick?.[2],quick?.[3]].join(" ")).includes(query)
+  })
+  const conversion = normalize("PDF sang ảnh PDF to image").includes(query)
+  if (file) return <Editor extras={extras} shortcut={shortcut} file={file} lang={lang} resume={resume} close={() => {setResume(undefined);setExtras([]);setFile(undefined); setMode("open");recoverDraft().then(setDraft).catch(()=>setDraft(null))}} />
   const tabs = [
     ["open", FolderOpen, t("Mở PDF", "Open PDF")],
     ["create", FilePlus2, t("Tạo PDF", "Create PDF")],
@@ -97,7 +122,12 @@ export function PdfWorkspace({ lang = "vi" }: { lang?: Language }) {
       </svg>Universal PDF</div>
       <nav aria-label={t("Tài liệu", "Documents")}>
         {tabs.map(([id,Icon,label]) => <button key={id} disabled={loading} aria-pressed={mode===id}
-          onClick={()=>{setMode(id);setMessage("");setDrag(false)}}><Icon/>{label}</button>)}
+          onClick={()=>{
+            if (id === "create" || id === "batch") setVisited(previous => ({...previous,[id]:true}))
+            setMode(id)
+            setMessage("")
+            setDrag(false)
+          }}><Icon/>{label}</button>)}
       </nav>
       <div className="ps-options">
         <a href={t("/en/pdf", "/vi/pdf")} hrefLang={t("en", "vi")} aria-label={t("English", "Tiếng Việt")}><Globe2/>{t("EN", "VI")}</a>
@@ -107,22 +137,28 @@ export function PdfWorkspace({ lang = "vi" }: { lang?: Language }) {
     <section className="ps-launch" data-mode={mode}>
       <h1 className={mode === "open" ? "sr-only" : undefined}>{tabs.find(([id])=>id===mode)?.[2]}</h1>
       {mode === "open" && <>
-        <input type="file" accept="application/pdf,.pdf" hidden ref={input} onChange={event=>{void open(event.target.files?.[0],undefined,intent.current);event.target.value=""}}/>
+        <input type="file" accept="application/pdf,.pdf" hidden ref={input} onChange={event=>{openFiles(event.target.files,intent.current);event.target.value=""}}/>
         <button className="ps-drop" data-drag={drag} disabled={loading} onClick={()=>choose()}
-          onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void open(e.dataTransfer.files[0])}}>
+          onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);openFiles(e.dataTransfer.files)}}>
           <DocumentArt/>
-          <strong>{drag ? t("Thả để mở", "Drop to open") : t("Thả tệp PDF vào đây", "Drop a PDF here")}</strong>
+          <strong>{drag ? t("Thả để mở", "Drop to open") : t("Thả PDF vào đây", "Drop PDFs here")}</strong>
           <span className="ps-primary">{loading ? <LoaderCircle className="animate-spin"/> : <FolderOpen/>}{loading ? t("Đang mở…", "Opening…") : t("Chọn tệp", "Choose file")}</span>
-          <span className="ps-limit">{t("Tối đa 128 MiB", "Up to 128 MiB")}</span>
+          <span className="ps-limit">{t("Chọn nhiều tệp để ghép · Tối đa 128 MiB", "Select multiple files to merge · Up to 128 MiB")}</span>
         </button>
         {draft && <div className="ps-recovery"><button onClick={()=>void open(draft)}>{t("Mở bản nháp trong thẻ này","Recover tab draft")}</button><button className="ps-icon" aria-label={t("Xóa nháp","Remove draft")} onClick={()=>void clearDraft().then(()=>setDraft(null)).catch(()=>setMessage(t("Không thể xóa nháp","Cannot remove draft")))}><X/></button></div>}
         {message && <p role="alert">{message}</p>}
         <div className="ps-quick">
-          <h2>{t("Công cụ nhanh", "Quick tools")}</h2>
-          <div>{shortcuts.map(([key,Icon,vi,en]) => <button key={key} disabled={loading} onClick={()=>choose(key)}
+          <header><h2>{t("Công cụ nhanh", "Quick tools")}</h2>
+            <label><Search size={16}/><input type="search" aria-label={t("Tìm công cụ","Search tools")} placeholder={t("Tìm công cụ…","Search tools…")} value={search} onChange={e=>setSearch(e.target.value)}/></label>
+          </header>
+          {query ? <div>
+            {matches.map(key=><button key={key} disabled={loading} onClick={()=>choose(key)}>{tools[key][lang==="vi"?1:0]}</button>)}
+            {conversion && <button disabled={loading} onClick={()=>choose("convert")}>{t("PDF sang ảnh","PDF to image")}</button>}
+            {!matches.length && !conversion && <p role="status">{t("Không tìm thấy công cụ","No matching tools")}</p>}
+          </div> : <div>{shortcuts.map(([key,Icon,vi,en]) => <button key={key} disabled={loading} onClick={()=>choose(key)}
             title={t(`${vi} · Chọn tệp PDF`, `${en} · Choose a PDF`)}>
             <span><Icon/></span>{t(vi,en)}
-          </button>)}</div>
+          </button>)}</div>}
         </div>
         <div className="ps-utilities">
           <span><ShieldCheck/>{t("Mở tệp trên thiết bị", "Files open locally")}</span>
@@ -130,15 +166,22 @@ export function PdfWorkspace({ lang = "vi" }: { lang?: Language }) {
         </div>
       </>}
       {mode === "recent" && <Recent lang={lang} open={open}/>}
-      {mode === "create" && <CreateTools lang={lang} open={open}/>}
-      {mode === "batch" && <BatchTools lang={lang}/>}
+      {visited.create && <div hidden={mode !== "create"}><CreateTools lang={lang} open={open}/></div>}
+      {visited.batch && <div hidden={mode !== "batch"}><BatchTools lang={lang}/></div>}
       {mode !== "open" && message && <p role="alert">{message}</p>}
     </section>
   </main>
 }
 
-function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;lang:Language;close:()=>void;resume?:Resume}) {
+function Editor({extras,file,lang,close,resume,shortcut}:{extras:File[];shortcut?:Shortcut;file:File;lang:Language;close:()=>void;resume?:Resume}) {
   const t = (vi:string,en:string) => lang === "vi" ? vi : en
+  const [notice,setNotice] = useState("")
+  useEffect(()=>{
+    if (!notice) return
+    const timer = setTimeout(()=>setNotice(""), 2400)
+    return ()=>clearTimeout(timer)
+  },[notice])
+  const [pages,setPages] = useState<PageSource>()
   const viewer = useRef<ViewerHandle>(null)
   const [history,setHistory] = useState<History>({entries:[{file,label:t("Bản gốc","Original")}],index:0})
   const active = history.entries[history.index]
@@ -195,6 +238,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
   },[autosave,ready,revision,unsaved,pending,snapshot,file.name,error])
 
   function move(next:History) {
+    setPages(undefined)
     setReady(false)
     setLoadId(id => id + 1)
     setDirty(false);setMessage("");setHistory(next);changed();capture.current=undefined
@@ -203,6 +247,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
     if (reviewing.current || revision !== epoch.current || (dirty && capture.current?.version!==revision)) return setMessage(conflict)
     const base = dirty && capture.current ? append(history,{file:capture.current.file,label:t("Chú thích & biểu mẫu","Annotations & forms")}) : history
     move(append(base,{file:pdfFile(bytes,file.name),label}))
+    setNotice(t("Đã áp dụng","Applied") + " · " + label)
   }
   async function jump(index:number) {
     if (busy || pending || index<0 || index>=history.entries.length) return
@@ -215,6 +260,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
         index=next.entries.indexOf(history.entries[index])
         if (index<0) return setMessage(t("Vượt giới hạn lịch sử.","History limit reached."))
       }
+      setNotice(next.entries[index].label)
       move({...next,index})
     } catch {setMessage(error)} finally {setBusy(false)}
   }
@@ -260,7 +306,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
   return <main className="ps-editor">
     <header className="ps-bar">
       <button className="ps-icon" disabled={busy||!!pending} title={t("Đóng tài liệu","Close document")} onClick={()=>{if(!unsaved||confirm(t("Đóng tài liệu chưa tải xuống?","Close without downloading?"))) close()}}><ArrowLeft/></button>
-      <FileText className="ps-file-icon"/><div className="ps-name"><strong title={file.name}>{file.name}</strong><small>{saved===revision && autosave ? t("Đã lưu nháp","Draft saved") : unsaved ? t("Chưa tải xuống","Not downloaded") : `${(active.file.size/1048576).toFixed(2)} MiB`}</small></div>
+      <FileText className="ps-file-icon"/><div className="ps-name"><strong title={file.name}>{file.name}</strong><small>{saved===revision && autosave ? t("Đã lưu nháp","Draft saved") : unsaved ? t("Chưa tải xuống","Not downloaded") : active.file.size < 1048576 ? `${Math.ceil(active.file.size/1024)} KiB` : `${(active.file.size/1048576).toFixed(2)} MiB`}</small></div>
       <button className="ps-icon" disabled={busy||!!pending||(!dirty&&!history.index)} title={t("Hoàn tác phiên bản","Undo version")} onClick={()=>void jump(history.index-(dirty?0:1))}><Undo2/></button>
       <button className="ps-icon" disabled={busy||!!pending||dirty||history.index===history.entries.length-1} title={t("Làm lại phiên bản","Redo version")} onClick={()=>void jump(history.index+1)}><Redo2/></button>
       <span className="ps-divider"/>
@@ -277,9 +323,11 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
       <button className="ps-primary" disabled={busy||!reviewed||before} onClick={()=>void approve()}><Check/>{t("Chấp nhận","Accept")}</button>
     </div>}
     <div className="ps-body">
-      <div className="ps-canvas">
+      <div className="ps-canvas" aria-busy={!ready}>
+        {ready && notice && !pending && <div className="ps-notice" role="status"><Check size={16}/>{notice}</div>}
+        {!ready && !message && <div className="ps-loading" role="status"><LoaderCircle size={22} className="animate-spin"/>{t("Đang mở PDF…","Opening PDF…")}</div>}
         <div className="h-full" inert={!!pending || busy} hidden={!!pending && !before}>
-          <Viewer key={loadId} ref={viewer} file={active.file} lang={lang} onDirty={()=>{setDirty(true);changed()}} onError={setMessage} onReady={()=>setReady(true)}/>
+          <Viewer key={loadId} ref={viewer} file={active.file} lang={lang} onDirty={()=>{setDirty(true);changed()}} onError={setMessage} onReady={source=>{setPages(source);setReady(true)}}/>
         </div>
         {pending && <div hidden={before} className="h-full"><Viewer file={pending.file} lang={lang} onReady={()=>setReviewed(true)} onDirty={()=>{setReviewed(false);setMessage(t("Bản xem thử đã thay đổi. Hãy từ chối và xem lại.","Preview was edited. Reject and preview again."))}} onError={setMessage}/></div>}
       </div>
@@ -292,7 +340,7 @@ function Editor({file,lang,close,resume,shortcut}:{shortcut?:Shortcut;file:File;
         }}>
         <header><strong id="pdf-panel-title">{title?.[lang==="vi"?2:3]}</strong><button className="ps-icon" aria-label={t("Thu gọn","Collapse")} ref={collapse} onClick={closePanel}><X/></button></header>
         <div ref={scroll} className="ps-scroll" inert={!ready || busy} aria-busy={!ready || busy}>
-          {opened.local && <div hidden={panel!=="local"}><LocalTools key={loadId} {...props} initialTool={operation} onToolChange={setOperation}/></div>}
+          {opened.local && pages && <div hidden={panel!=="local"}><LocalTools key={loadId} pages={pages} extras={loadId===0 ? extras : []} {...props} initialTool={operation} onToolChange={setOperation}/></div>}
           {opened.convert && <div hidden={panel!=="convert"}><ConvertTools {...props}/></div>}
           {opened.batch && <div hidden={panel!=="batch"}><BatchTools lang={lang}/></div>}
           {opened.server && <div hidden={panel!=="server"}><ServerTools {...props} resume={resume} revision={revision} selection={async()=>await viewer.current?.selection()??""} goTo={page=>viewer.current?.goTo(page)}

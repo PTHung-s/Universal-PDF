@@ -162,12 +162,12 @@ export function ConvertTools({lang,snapshot,apply,name}:ConvertToolsProps) {
   return <fieldset className={panel+' max-w-[340px]'} disabled={busy}>
     <label>{t('Output format','Định dạng đầu ra')}
       <select className={field} value={format} onChange={e=>setFormat(e.target.value as Options['format'])}>
-        <option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option>
-        <option value="txt">TXT</option><option value="md">Markdown</option><option value="json">JSON</option>
+        <optgroup label={t('Images','Hình ảnh')}><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></optgroup>
+        <optgroup label={t("Text & tables","Văn bản và bảng")}><option value="txt">TXT</option><option value="md">Markdown</option><option value="json">JSON</option>
         <option value="csv">CSV · {t('Text columns','Cột văn bản')}</option>
         <option value="xlsx">XLSX · {t('Text columns','Cột văn bản')}</option>
-        <option value="html">HTML · {t('Page images','Ảnh từng trang')}</option>
-        <option value="scan">{t('Image-only PDF','PDF dạng ảnh')}</option>
+        </optgroup><optgroup label={t("Documents","Tài liệu")}><option value="html">HTML · {t('Page images','Ảnh từng trang')}</option>
+        <option value="scan">{t('Image-only PDF','PDF dạng ảnh')}</option></optgroup>
       </select>
     </label>
     {!scan && <label>{t('Pages','Trang')}<input className={field} value={range} placeholder={t('All pages or 1-3, 5','Tất cả hoặc 1-3, 5')} onChange={e=>setRange(e.target.value)} /></label>}

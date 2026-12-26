@@ -89,12 +89,14 @@ export function BatchTools({lang}:{lang:'vi'|'en'}) {
       </label>
       {files.length>0 && files.length<=25 && <AttachmentBrowser key={selection} files={files} t={t} download={download}/>}
       <p className={hint}>{t('Up to 25 PDFs · 50 MiB total · 1,000 pages and 100 parts per file · 100 MiB output. Originals stay on this device.','Tối đa 25 PDF · tổng 50 MiB · 1.000 trang và 100 phần mỗi tệp · đầu ra 100 MiB. Bản gốc ở lại trên thiết bị.')}</p>
+      <details><summary>{t('Saved recipes','Quy trình đã lưu')}</summary>
       <div className="flex gap-2 text-xs">
         <label className={button+' cursor-pointer focus-within:ring-2'}>{t('Import recipe','Nhập quy trình')}
           <input className="sr-only" type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f) void loadRecipe(f)}} />
         </label>
         <button className={button} type="button" disabled={!valid} onClick={()=>download(new Blob([JSON.stringify(recipe,null,2)],{type:'application/json'}),'pdf-recipe.json')}>{t('Export recipe','Xuất quy trình')}</button>
       </div>
+      </details>
       <label>{t('Page order','Thứ tự trang')}
         <input className={field} value={recipe.pages} maxLength={500} onChange={e=>change({pages:e.target.value})} />
         <span className={hint}>all · odd ({t('odd','lẻ')}) · even ({t('even','chẵn')}) · 3, 5-4, 1</span>
@@ -116,16 +118,21 @@ export function BatchTools({lang}:{lang:'vi'|'en'}) {
       {split.by==='size' && <label>{t('Maximum KiB per part','KiB tối đa mỗi phần')}<input className={field} type="number" min={1} max={51200} value={split.kib || ''} onChange={e=>change({split:{by:'size',kib:Number(e.target.value)}})} /></label>}
       {([['reverse',t('Reverse selection','Đảo thứ tự trang')],['numbers',t('Number each part from 1','Đánh số mỗi phần từ 1')],['clearInfo',t('Clear document info and XMP link','Xóa thông tin tài liệu và liên kết XMP')]] as const).map(([k,label])=>
         <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={recipe[k]} onChange={e=>change({[k]:e.target.checked})}/>{label}</label>)}
+      <details open={recipe.overlay || recipe.attachments !== 'none'}>
+      <summary>{t('Overlay & attachments','Lớp phủ và tệp đính kèm')}</summary>
+      <div className="grid gap-3">
       <label className="flex items-center gap-2"><input type="checkbox" checked={recipe.overlay} onChange={e=>{setOverlay(undefined);change({overlay:e.target.checked})}}/>{t('Overlay PDF · 35% opacity','Phủ PDF · độ đậm 35%')}</label>
       {recipe.overlay && <label>{t('First page on all pages · excluded from recipe','Phủ trang đầu lên mọi trang · không lưu tệp vào quy trình')}<input key={importId} className={field} type="file" accept=".pdf,application/pdf" onChange={e=>{reset();setOverlay(e.target.files?.[0])}}/></label>}
       <label>{t('Additional PDFs','PDF bổ sung')}<select className={field} value={recipe.attachments} onChange={e=>{setExtras([]);change({attachments:e.target.value as Recipe['attachments']})}}>
         <option value="none">{t('None','Không')}</option><option value="attach">{t('Attach to each output','Đính kèm vào mỗi kết quả')}</option><option value="portfolio">{t('Create PDF portfolio','Tạo bộ sưu tập PDF')}</option>
       </select></label>
       {recipe.attachments!=='none' && <label>{t('Select up to 10 PDFs · excluded from recipe','Chọn tối đa 10 PDF · không lưu vào quy trình')}<input key={recipe.attachments+importId} className={field} type="file" multiple accept=".pdf,application/pdf" onChange={e=>{reset();setExtras(Array.from(e.target.files || []))}}/></label>}
+      </div></details>
       <p className={hint}>{t('Page extraction and splitting may drop bookmarks, links and existing attachments. Use unsigned PDFs without forms or encryption.','Trích và tách trang có thể mất dấu trang, liên kết và tệp đính kèm. Dùng PDF chưa ký, không có biểu mẫu hoặc mã hóa.')}</p>
       {(!valid || (files.length>0 && !allowed)) && <p role="alert" className="text-xs text-destructive">{valid?labels.limit:t('Check page ranges and split settings.','Kiểm tra khoảng trang và tùy chọn tách.')}</p>}
       <button type="button" className="rounded-md bg-primary p-2 font-medium text-primary-foreground disabled:opacity-50" disabled={!valid || !allowed || (recipe.overlay && !overlay) || (recipe.attachments!=='none' && !attachments.length)} onClick={run}>{t('Run locally','Xử lý trên thiết bị')} ({files.length})</button>
     </fieldset>
+    {busy && <progress className="w-full" max={files.length} value={complete} aria-label={t('Processed files','Số tệp đã xử lý')}/>}
     {busy && <button type="button" className={button} onClick={()=>stop('cancelled')}>{t('Cancel','Hủy')} · {complete}/{files.length}</button>}
     {error && <p role="alert" className="text-xs text-destructive">{labels[error]}</p>}
     {allowed && <ol aria-live="polite" className="grid max-h-48 gap-1 overflow-auto text-xs">{files.map((file,i)=>{

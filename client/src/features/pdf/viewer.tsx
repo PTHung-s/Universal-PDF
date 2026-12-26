@@ -1,9 +1,10 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { PdfActionType, PdfErrorCode, PdfPermissionFlag, type PdfBookmarkObject } from "@embedpdf/models";
+import { useTheme } from "next-themes";
+import { transformSize, PdfActionType, PdfErrorCode, PdfPermissionFlag, type PdfBookmarkObject } from "@embedpdf/models";
 import type {
-  AnnotationPlugin, AnnotationScope, BookmarkPlugin, CommandsPlugin, DocumentManagerPlugin, EmbedPdfContainer,
+  RenderPlugin, AnnotationPlugin, AnnotationScope, BookmarkPlugin, CommandsPlugin, DocumentManagerPlugin, EmbedPdfContainer,
   ExportPlugin, FormPlugin, FullscreenPlugin, I18nPlugin, RedactionPlugin, ScrollPlugin, SelectionPlugin, UIPlugin,
 } from "@embedpdf/snippet";
 import { decodeAnnotations, decodeXfdf, encodeAnnotations, encodeXfdf, maxTransferBytes } from "./viewer-annotations";
@@ -12,6 +13,13 @@ import { ViewerPalette } from "./viewer-palette";
 import { viewerCommands, type PaletteSource } from "./viewer-commands";
 import { pageHistory } from "./viewer-navigation";
 import { vietnamese } from "./viewer-vi";
+
+export type PageSource = {
+  count: number;
+  current: () => number;
+  size: (page: number) => {width: number; height: number};
+  render: (page: number, pixels: number) => Promise<Blob>;
+};
 
 export type ViewerHandle = {
   snapshot: () => Promise<Uint8Array>;
@@ -23,7 +31,7 @@ type ViewerProps = {
   file: File;
   lang: "vi" | "en";
   onDirty: () => void;
-  onReady: () => void;
+  onReady: (source: PageSource) => void;
   onError: (message: string) => void;
 };
 
@@ -58,6 +66,11 @@ async function flush(scope: AnnotationScope, signal: AbortSignal) {
 
 export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(props, ref) {
   const { file, lang } = props;
+  const { resolvedTheme } = useTheme();
+  const embed = useRef<EmbedPdfContainer | null>(null);
+  useEffect(() => {
+    embed.current?.setTheme(resolvedTheme === "dark" ? "dark" : "light");
+  }, [resolvedTheme]);
   const host = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const callbacks = useRef(props);
@@ -103,6 +116,19 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
       container = sdk.default.init({
         type: "container", target, worker: true,
         wasmUrl: new URL(`/pdfium.wasm?v=${sdk.version}`, window.location.origin).href,
+        theme: {
+          preference: document.documentElement.classList.contains("dark") ? "dark" : "light",
+          light: {
+            background: { app: "#e8ebef" },
+            accent: { primary: "#c63129", primaryHover: "#a32520", primaryLight: "#ffefed" },
+            interactive: { selected: "#ffefed", focus: "#c63129" },
+          },
+          dark: {
+            background: { app: "#111318", surface: "#1c1e24", surfaceAlt: "#292c34" },
+            accent: { primary: "#ff9088", primaryLight: "#402725", primaryForeground: "#23100f" },
+            interactive: { selected: "#402725", focus: "#ff9088" },
+          },
+        },
         fontFallback: null,
         fonts: { ui: null, signature: { stylesheetUrl: null, fonts: [
           { name: "Cursive", family: "cursive" }, { name: "Serif", family: "serif" },
@@ -111,15 +137,16 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
         stamp: { manifests: [] },
         permissions: { enforceDocumentPermissions: true },
         tabBar: "never", documentManager: { maxDocuments: 1 },
-        disabledCategories: ["document-open", "document-close", "document-protect"],
+        disabledCategories: ["document-open", "document-close", "document-protect", "document-export"],
         i18n: { fallbackLocale: "en" },
-        zoom: { defaultZoomLevel: sdk.ZoomMode.FitWidth },
+        zoom: { defaultZoomLevel: sdk.ZoomMode.Automatic },
         search: { showAllResults: true },
         signature: { mode: sdk.SignatureMode.SignatureAndInitials },
         annotations: { autoOpenLinks: false, autoCommit: true },
         export: { defaultFileName: file.name },
       });
       if (!container) throw new Error();
+      embed.current = container;
       container.style.cssText = "display:block;width:100%;height:100%";
       // Engine initialization failures can leave the registry promise unresolved.
       startup = setTimeout(fail, 45000);
@@ -263,7 +290,23 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
             }
           },
         };
-        callbacks.current.onReady();
+        const renderer = registry.getPlugin<RenderPlugin>(sdk.RenderPlugin.id)!.provides().forDocument(id);
+        callbacks.current.onReady({
+          count: pageCount,
+          current: () => viewport.getCurrentPage() || 1,
+          size: page => {
+            const { size, rotation } = pdf.pages[page - 1];
+            return transformSize(size, rotation, 1);
+          },
+          async render(page, pixels) {
+            signal.throwIfAborted();
+            const { width, height } = pdf.pages[page - 1].size;
+            const scaleFactor = pixels / Math.max(width, height);
+            return renderer.renderPage({pageIndex: page - 1, options: {
+              scaleFactor, rotation: pdf.pages[page - 1].rotation, dpr: 1, withAnnotations: true, withForms: true,
+            }}).toPromise();
+          },
+        });
       }));
       const buffer = await file.arrayBuffer();
       if (!signal.aborted) await docs.openDocumentBuffer({ buffer, name: file.name }).toPromise();
@@ -276,6 +319,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
       session.current = null;
       locale.current = null;
       // disconnectedCallback unmounts Preact, destroys the registry and closes PDFium.
+      embed.current = null;
       container?.remove();
     };
   }, [file]);
@@ -321,17 +365,29 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(prop
         {outline.map(({title,page}, i) => <option key={i} value={page}>{page} · {title}</option>)}
       </select>}
       {skipped > 0 && <span role="status">{lang === "vi" ? `Đã bỏ qua ${skipped} chú thích không hỗ trợ XFDF` : `Skipped ${skipped} annotations unsupported by XFDF export`}</span>}
-      <label>{lang === "vi" ? "Chú thích" : "Annotations"} <select className="bg-background" value={format} disabled={busy}
-        onChange={event => { setFormat(event.target.value === "xfdf" ? "xfdf" : "json"); setSkipped(0); }}>
-        <option value="json">JSON</option><option value="xfdf">XFDF</option>
-      </select></label>
-      <input hidden ref={picker} type="file" accept={format === "xfdf" ? ".xfdf,application/vnd.adobe.xfdf" : ".json,application/json"} onChange={event => {
-        const source = event.currentTarget.files?.[0];
-        event.currentTarget.value = "";
-        if (source) void transfer(source);
-      }} />
-      <button type="button" className="p-1 hover:underline disabled:opacity-50" disabled={!annotationsReady || busy} onClick={() => picker.current?.click()}>{lang === "vi" ? "Nhập" : "Import"}</button>
-      <button type="button" className="p-1 hover:underline disabled:opacity-50" disabled={!annotationsReady || busy} onClick={() => void transfer()}>{lang === "vi" ? "Xuất" : "Export"}</button>
+      <details className="ps-transfer" onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }} onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}>
+        <summary>{lang === "vi" ? "Tệp chú thích" : "Annotation files"}</summary>
+        <div>
+          <label>{lang === "vi" ? "Chú thích" : "Annotations"} <select className="bg-background" value={format} disabled={busy}
+            onChange={event => { setFormat(event.target.value === "xfdf" ? "xfdf" : "json"); setSkipped(0); }}>
+            <option value="json">JSON</option><option value="xfdf">XFDF</option>
+          </select></label>
+          <input hidden ref={picker} type="file" accept={format === "xfdf" ? ".xfdf,application/vnd.adobe.xfdf" : ".json,application/json"} onChange={event => {
+            const source = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (source) void transfer(source);
+          }} />
+          <button type="button" className="p-1 hover:underline disabled:opacity-50" disabled={!annotationsReady || busy} onClick={() => picker.current?.click()}>{lang === "vi" ? "Nhập" : "Import"}</button>
+          <button type="button" className="p-1 hover:underline disabled:opacity-50" disabled={!annotationsReady || busy} onClick={() => void transfer()}>{lang === "vi" ? "Xuất" : "Export"}</button>
+        </div>
+      </details>
     </div>
   </div>;
 });

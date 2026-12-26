@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Download } from 'lucide-react'
 import { action } from './ToolForm'
 import { saveFile, type Params, type Translate } from './schema'
@@ -28,11 +29,18 @@ function attachments(data: unknown) {
 
 export function Result({ data, t }: { data: unknown; t: Translate }) {
   const info = (data ?? {}) as Params
-  const text = typeof info.text === 'string' ? info.text : typeof info.markdown === 'string' ? info.markdown : ''
+  const section = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    section.current?.scrollIntoView({block:'nearest'})
+  }, [data])
+  const pageText = Array.isArray(info.pages) ? info.pages.flatMap(page =>
+    typeof page?.text === 'string' ? [t('Page','Trang') + ' ' + page.page + '\n' + (page.text || '—')] : []
+  ).join('\n\n') : ''
+  const text = typeof info.text === 'string' ? info.text : typeof info.markdown === 'string' ? info.markdown : pageText
   const files = attachments(data)
   const json = JSON.stringify(data, (key, value) => key === 'base64' || key.endsWith('_base64') ? '…' : value, 2)
   const limit = 12000
-  return <div className="mt-4 space-y-2 border-t border-border pt-3">
+  return <div ref={section} className="mt-4 space-y-2 border-t border-border pt-3">
     <strong role="status">{t('Result', 'Kết quả')}</strong>
     <div className="flex flex-wrap gap-1 text-primary">
       {files.map(({ payload, mime }, index) => <button key={index} className={action} onClick={() => {
@@ -43,7 +51,11 @@ export function Result({ data, t }: { data: unknown; t: Translate }) {
       <button className={action} onClick={() => saveFile(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'result.json')}><Download size={14} />JSON</button>
     </div>
     {text && <p className="max-h-80 overflow-auto whitespace-pre-wrap">{text.slice(0, limit)}</p>}
-    <details open={!text}><summary className="cursor-pointer text-xs font-medium">JSON</summary>
+    {!text && !files.length && <dl>{Object.entries(info).filter(([,value])=>typeof value !== 'object').slice(0,20).map(([key,value]) =>
+      <div key={key} className="border-b py-1"><dt className="text-muted-foreground">{key.replaceAll('_',' ')}</dt>
+        <dd>{String(value).slice(0,500)}</dd>
+      </div>)}</dl>}
+    <details><summary className="cursor-pointer text-xs font-medium">{t('Technical details','Chi tiết kỹ thuật')}</summary>
       <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-muted p-2 text-xs whitespace-pre-wrap">{json.slice(0, limit)}</pre>
     </details>
     {json.length > limit && <small>{t('Preview shortened. Download for the complete result.', 'Bản xem trước đã rút gọn. Tải về để xem đầy đủ.')}</small>}

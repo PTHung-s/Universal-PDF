@@ -417,7 +417,7 @@ async function write(doc:PDFDocument, paper:[number,number], source:Source, inpu
   const response = await fetch(new URL('../local/NotoSans-Regular.ttf',import.meta.url))
   if (!response.ok) throw Error('font')
   doc.registerFontkit(fontkit)
-  const font = await doc.embedFont(await response.arrayBuffer(),{subset:true,features:{liga:false,clig:false}})
+  const font = await doc.embedFont(await response.arrayBuffer(),{features:{liga:false,clig:false}})
   const alphabet = new Set(font.getCharacterSet())
   const widths = new Map<string,number>()
   const [width,height] = paper

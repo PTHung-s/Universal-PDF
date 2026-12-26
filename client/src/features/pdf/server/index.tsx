@@ -255,6 +255,15 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
 
   const tabs = [['tools', Wrench, t('Tools', 'Công cụ')], ['ai', Sparkles, t('Ask AI', 'Hỏi AI')], ['history', History, t('History', 'Lịch sử')]] as const
   const loading = t('Loading tools…', 'Đang tải công cụ…')
+  const renderPage = (page: number, receive: (image: PreviewPage) => void) => run(loading, async signal => {
+    if (!doc) throw Error(t('Sync the PDF first.', 'Hãy đồng bộ PDF trước.'))
+    checkRevision()
+    const { data } = await apiClient.post<PreviewPage>(`${endpoint(doc)}/run`, {
+      expected_version: doc.version, operation: 'pdf.render_page', params: { page, scale: 1 },
+    }, { signal })
+    checkRevision()
+    receive(data)
+  })
   return <section className="h-full w-[340px] max-w-full overflow-y-auto overscroll-contain bg-card text-[13px] leading-relaxed text-card-foreground [overflow-wrap:anywhere] [&_button:enabled]:cursor-pointer" aria-label={t('Server tools', 'Công cụ máy chủ')}>
     <div className="sticky top-0 z-10 bg-card">
       {doc && <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-xs">
@@ -270,9 +279,12 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
       {error && <div role="alert" className="flex items-start gap-1 bg-destructive/10 px-4 py-2 text-xs text-destructive"><span className="flex-1">{error}</span><button aria-label={t('Dismiss', 'Đóng')} onClick={() => setError('')}><X size={16} /></button></div>}
     </div>
     <fieldset disabled={!!busy || reviewing} className="min-w-0">
-      <div className="p-4"><TokenField lang={lang} /></div>
+      <details className="p-2" open={!doc}>
+        <summary>{t('Server access','Kết nối máy chủ')}</summary>
+        <TokenField lang={lang}/>
+      </details>
       {missing && <button className={`${action} m-2 text-primary`} onClick={disconnect}>{t('Disconnect and start a new upload', 'Ngắt kết nối để tải lại từ đầu')}</button>}
-      {!doc ? <div className="space-y-4 p-5">
+      {!doc ? <div className="space-y-3 py-3">
         <div className="mt-2 inline-flex rounded-xl bg-accent p-3 text-primary"><LockKeyhole size={21} /></div>
         <h2 className="text-base font-semibold">{t('Server tools & AI', 'Công cụ máy chủ và AI')}</h2>
         <p className="text-muted-foreground">{t('Upload a copy for advanced tools and chat. The original stays on your device.', 'Tải bản sao lên để dùng công cụ và hỏi đáp. Bản gốc vẫn trên thiết bị.')}</p>
@@ -312,7 +324,7 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
           {catalog && !stale && <div hidden={tab !== 'tools'} key={doc.version}>
             <IndexJob key={`${doc.id}-${doc.version}`} url={`${endpoint(doc)}/index`} version={doc.version}
               pageCount={doc.page_count} t={t} run={run} errorText={errorText} />
-            <ToolForm t={t} tools={catalog.tools} pageCount={doc.page_count} reset={() => setResult(undefined)} submit={(tool, params) => {
+            <ToolForm renderPage={renderPage} t={t} tools={catalog.tools} pageCount={doc.page_count} reset={() => setResult(undefined)} submit={(tool, params) => {
               const command = { operation: tool.name, params }
               setResult(undefined)
               if (tool.mutating) review([command], toolTitle(tool.name, t))
@@ -327,14 +339,7 @@ export function ServerTools({ resume, lang, snapshot, name, revision, selection,
           </div>}
           {catalog && <div hidden={tab !== 'ai' || stale}>
             {catalog.ai ? <Chat key={`${doc.id}-${doc.version}`} t={t} pageCount={doc.page_count} version={doc.version} goTo={goTo} review={review}
-              renderPage={(page, receive) => run(loading, async signal => {
-                checkRevision()
-                const { data } = await apiClient.post<PreviewPage>(`${endpoint(doc)}/run`, {
-                  expected_version: doc.version, operation: 'pdf.render_page', params: { page, scale: 1 },
-                }, { signal })
-                checkRevision()
-                receive(data)
-              })}
+              renderPage={renderPage}
               ask={(question, pages, includeSelection, region, receive) => run(t('Reading PDF…', 'Đang đọc PDF…'), async signal => {
                 const text = includeSelection ? await selection() : ''
                 if (text.length > 3000) throw new Error(t('Select at most 3,000 characters.', 'Chọn tối đa 3.000 ký tự.'))

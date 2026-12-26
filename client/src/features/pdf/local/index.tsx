@@ -1,9 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type { PageSource } from '../viewer'
+import { MergeFiles, PagePicker, Thumbnail } from './PagePicker'
+import { Placement } from './Placement'
 import { tools, type Tool, type Job, type Result, type Info } from './model'
 
 export type LocalToolsProps = {
+  pages: PageSource
+  extras: File[]
   initialTool?: Tool
   onToolChange?: (tool: Tool) => void
   lang: 'vi' | 'en'
@@ -13,19 +18,62 @@ export type LocalToolsProps = {
 }
 
 export function LocalTools(props: LocalToolsProps) {
-  return <Panel key={props.name} {...props} />
+  const { lang, initialTool = 'merge' } = props
+  const t = (en: string, vi: string) => (lang === 'vi' ? vi : en)
+  const [op, setOp] = useState<Tool>(initialTool)
+  const [visited, setVisited] = useState<Tool[]>([initialTool])
+  const [busy, setBusy] = useState(false)
+  return <section className="ps-local w-full min-w-0 space-y-3 break-words" aria-busy={busy}>
+      <label className="block font-medium">
+        {t('Tool', 'Công cụ')}
+        <select
+          className="mt-1 block w-full rounded-md border px-2 text-sm"
+          disabled={busy}
+          value={op}
+          onChange={(e) => {
+            const next = e.target.value as Tool
+            setVisited(previous => previous.includes(next) ? previous : [...previous, next])
+            setOp(next)
+            props.onToolChange?.(next)
+          }}
+        >
+          {[
+            {label:t('Pages','Trang'), keys:['merge','split','extract','order','duplicate','delete','removeBlank','blank','replace','rotate','resize','crop']},
+            {label:t('Add content','Thêm nội dung'), keys:['text','image','watermark','numbers','header','footer','shape','link','autoLink']},
+            {label:t('Print','In ấn'), keys:['nup','poster','booklet']},
+            {label:t('Document & forms','Tài liệu và biểu mẫu'), keys:['fill','flatten','metadata','pageLabels','initialView','autoName']},
+          ].map(group => <optgroup key={group.label} label={group.label}>
+            {group.keys.map(key => <option key={key} value={key}>{tools[key as Tool][lang === "vi" ? 1 : 0]}</option>)}
+          </optgroup>)}
+        </select>
+      </label>
+    {visited.map(tool => <Panel {...props} key={tool} initialTool={tool} active={tool===op} busy={busy} setBusy={setBusy}/>)}
+  </section>
 }
 
-function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: LocalToolsProps) {
+type PanelProps = LocalToolsProps & {
+  initialTool: Tool
+  active: boolean
+  busy: boolean
+  setBusy: (value: boolean) => void
+}
+
+function Panel({ pages, extras, lang, snapshot, apply, name, initialTool, active, busy, setBusy }: PanelProps) {
   const t = (en: string, vi: string) => (lang === 'vi' ? vi : en)
-  const [op, setOp] = useState<Tool>(initialTool ?? 'merge')
+  const op = initialTool
+  const [files, setFiles] = useState<File[]>(op === 'merge' ? extras : [])
+  const [selection, setSelection] = useState('')
+  const [mark, setMark] = useState({text:'', size:36, color:'#202334', opacity:22})
+  const first = Number(selection.match(/^\s*([0-9]+)/)?.[1])
+  const previewPage = first >= 1 && first <= pages.count ? first : Math.min(pages.count,Math.max(1,pages.current()))
   const [info, setInfo] = useState<Info>()
-  const [order, setOrder] = useState<number[]>([])
-  const [range, setRange] = useState('')
+  const [order, setOrder] = useState<number[]>(() =>
+    op === 'order' ? Array.from({length:pages.count},(_,i)=>i+1) : [])
+  const [moving, setMoving] = useState<number>()
+  const [range, setRange] = useState(() => order.join(','))
   const [byBookmarks, setByBookmarks] = useState(false)
   const [openPage, setOpenPage] = useState('')
   const [fieldIndex, setFieldIndex] = useState(0)
-  const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const worker = useRef<Worker | null>(null)
   useEffect(
@@ -36,7 +84,10 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
     [],
   )
   const label = tools[op][lang === 'vi' ? 1 : 0]
-  const needsInfo = ['metadata', 'fill', 'order', 'removeBlank'].includes(op)
+  const needsInfo = ['metadata', 'fill', 'removeBlank'].includes(op)
+  useEffect(() => {
+    if (needsInfo) void run('inspect')
+  }, [needsInfo])
   const field = info?.fields[fieldIndex]
   const errors: Record<string, string> = {
     overlap: t(
@@ -115,9 +166,6 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
       if ('info' in result) {
         setInfo(result.info)
         setFieldIndex(0)
-        const list = Array.from({ length: result.info.count }, (_, i) => i + 1)
-        setOrder(list)
-        setRange(list.join(','))
         return
       }
       try {
@@ -177,6 +225,7 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
   function move(from: number, to: number) {
     if (busy || !Number.isInteger(from) || from < 0 || from >= order.length || to < 0 || to >= order.length)
       return
+    setMoving(undefined)
     const next = order.slice()
     next.splice(to, 0, ...next.splice(from, 1))
     setOrder(next)
@@ -192,30 +241,7 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
   const paper = ['resize', 'blank', 'nup', 'booklet', 'poster'].includes(op)
   const landscape = op === 'booklet' || op === 'nup'
   return (
-    <section className="w-full min-w-0 max-w-[340px] space-y-3 p-3 text-xs break-words" aria-busy={busy}>
-      <label className="block font-medium">
-        {t('Tool', 'Công cụ')}
-        <select
-          className={input}
-          disabled={busy}
-          value={op}
-          onChange={(e) => {
-            const next = e.target.value as Tool
-            setOp(next)
-            onToolChange?.(next)
-            setOpenPage('')
-            setMessage('')
-            setInfo(undefined)
-            if (['metadata', 'fill', 'order', 'removeBlank'].includes(next)) void run('inspect')
-          }}
-        >
-          {Object.entries(tools).map(([k, [en, vi]]) => (
-            <option key={k} value={k}>
-              {t(en, vi)}
-            </option>
-          ))}
-        </select>
-      </label>
+    <div className="space-y-3" hidden={!active}>
       {needsInfo && !info && !busy && (
         <button type="button" className={button} onClick={() => run('inspect')}>
           {t('Read document', 'Đọc tài liệu')}
@@ -223,10 +249,15 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
       )}
       {(!needsInfo || info) && (
         <form
-          key={op}
+          onInput={event => {
+            if (op !== 'watermark') return
+            const data = new FormData(event.currentTarget)
+            setMark({text:String(data.get('text')), size:Number(data.get('size')), color:String(data.get('color')), opacity:Number(data.get('opacity'))})
+          }}
           onSubmit={(e) => {
             e.preventDefault()
             const data = new FormData(e.currentTarget)
+            if (op === 'merge') files.forEach(file => data.append('files',file))
             if (op === 'removeBlank') data.set('range', data.getAll('range').join(','))
             void run(op, data)
           }}
@@ -338,11 +369,14 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
             {op === 'order' && (
               <>
                 <div className="flex items-center justify-between">
-                  {t('Drag pages or use arrow keys', 'Kéo trang hoặc dùng phím mũi tên')}
+                  {moving === undefined
+                    ? t('Drag or tap a page to move it', 'Kéo hoặc chạm vào trang cần chuyển')
+                    : t('Tap the new position', 'Chạm vào vị trí mới')}
                   <button
                     type="button"
                     className={button}
                     onClick={() => {
+                      setMoving(undefined)
                       const next = order.slice().reverse()
                       setOrder(next)
                       setRange(next.join(','))
@@ -352,12 +386,18 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                   </button>
                 </div>
                 {order.length <= 500 && (
-                  <div className="grid max-h-44 grid-cols-5 gap-1 overflow-auto p-1">
+                  <div className="ps-grid">
                     {order.map((id, i) => (
                       <button
                         type="button"
                         key={id}
                         draggable={!busy}
+                        aria-pressed={moving === i}
+                        onClick={() => {
+                          if (moving === undefined) setMoving(i)
+                          else if (moving === i) setMoving(undefined)
+                          else move(moving,i)
+                        }}
                         aria-label={t(
                           `Page ${id}, position ${i + 1} of ${order.length}`,
                           `Trang ${id}, vị trí ${i + 1} trên ${order.length}`,
@@ -375,8 +415,8 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                           const d: Record<string, number> = {
                             ArrowLeft: -1,
                             ArrowRight: 1,
-                            ArrowUp: -5,
-                            ArrowDown: 5,
+                            ArrowUp: -4,
+                            ArrowDown: 4,
                           }
                           if (d[e.key]) {
                             e.preventDefault()
@@ -384,7 +424,7 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                           }
                         }}
                       >
-                        {id}
+                        <Thumbnail source={pages} page={id}/>{id}
                       </button>
                     ))}
                   </div>
@@ -396,7 +436,10 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                     required
                     name="range"
                     value={range}
-                    onChange={(e) => setRange(e.target.value)}
+                    onChange={(e) => {
+                      setMoving(undefined)
+                      setRange(e.target.value)
+                    }}
                   />
                 </label>
               </>
@@ -428,11 +471,15 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
             )}
             {!(op === 'split' && byBookmarks) &&
               !['metadata', 'initialView', 'flatten', 'fill', 'merge', 'blank', 'order', 'removeBlank'].includes(op) && (
+                <>
                 <label>
                   {t('Pages', 'Trang')}
+                  <span className="float-right text-muted-foreground">{pages.count} {t('pages','trang')}</span>
                   <input
                     className={input}
                     name="range"
+                    value={selection}
+                    onChange={event=>setSelection(event.target.value)}
                     required={['delete', 'replace'].includes(op)}
                     placeholder={op === 'split' ? '1-3;4,6;7-5' : '1-3,8,6-4'}
                   />
@@ -442,14 +489,23 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                           'Separate files with ; or leave empty for one file per page.',
                           'Ngăn cách tệp bằng ; hoặc để trống để tách từng trang.',
                         )
-                      : t(
-                          'Use all, odd, even or ranges. Optional blank = all.',
-                          'Dùng all, odd, even hoặc khoảng trang. Nếu được để trống sẽ chọn tất cả.',
-                        )}
+                      : ['delete','replace'].includes(op)
+                        ? t('Select at least one page.', 'Chọn ít nhất một trang.')
+                        : t('Leave blank for all pages.', 'Để trống để chọn tất cả trang.')}
                   </span>
                 </label>
-              )}
-            {['merge', 'replace', 'image'].includes(op) && (
+                {op !== 'split' && <div className="ps-presets">
+                  <button type="button" onClick={() => setSelection(String(pages.current()))}>{t('Current page','Trang này')}</button>
+                  <button type="button" onClick={() => setSelection('odd')}>{t('Odd','Trang lẻ')}</button>
+                  <button type="button" disabled={pages.count < 2} onClick={() => setSelection('even')}>{t('Even','Trang chẵn')}</button>
+                </div>}
+                {['split','rotate','delete','duplicate','extract','replace'].includes(op) &&
+                  <PagePicker source={pages} value={selection} change={setSelection} split={op==='split'} t={t}/>}
+                {['crop','text','image','shape','link','watermark'].includes(op) &&
+                  <Placement source={pages} page={previewPage} op={op} t={t} mark={mark}/>}
+                </>)}
+            {op === 'merge' && <MergeFiles files={files} change={setFiles} t={t}/>}
+            {['replace', 'image'].includes(op) && (
               <label>
                 {op === 'image' ? 'PNG / JPEG' : 'PDF'}
                 <input
@@ -495,14 +551,6 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                   <option key={n}>{n}</option>
                 ))}
               </select>
-            )}
-            {op === 'crop' && (
-              <div className={pair}>
-                {num('left', t('Left', 'Trái'), 12)}
-                {num('right', t('Right', 'Phải'), 12)}
-                {num('top', t('Top', 'Trên'), 12)}
-                {num('bottom', t('Bottom', 'Dưới'), 12)}
-              </div>
             )}
             {paper && (
               <div className={pair}>
@@ -593,15 +641,6 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
                     />
                   </label>
                 )}
-                {['text', 'image', 'link', 'shape'].includes(op) && (
-                  <>
-                    <span>{t('Points from bottom left', 'Điểm từ góc dưới trái')}</span>
-                    <div className={pair}>
-                      {num('x', 'X', 36)}
-                      {num('y', 'Y', 36)}
-                    </div>
-                  </>
-                )}
                 <div className={pair}>
                   {op === 'image' || op === 'shape'
                     ? num('w', t('Width', 'Rộng'), 120, 1)
@@ -642,7 +681,7 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
               <p>{t('Fields will become non-editable.', 'Các trường sẽ không còn chỉnh sửa được.')}</p>
             )}
             <button
-              disabled={(op === 'fill' && !field) || (op === 'removeBlank' && !info?.blankPages.length)}
+              disabled={(op === 'order' && moving !== undefined) || (op === 'fill' && !field) || (op === 'removeBlank' && !info?.blankPages.length)}
               className="rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground disabled:opacity-50"
               type="submit"
             >
@@ -651,12 +690,13 @@ function Panel({ lang, snapshot, apply, name, initialTool, onToolChange }: Local
           </fieldset>
         </form>
       )}
+      {busy && <progress className="w-full" aria-label={label}/>}
       {busy && (
         <button type="button" className={button} onClick={cancel}>
           {t('Processing… Cancel', 'Đang xử lý… Hủy')}
         </button>
       )}
       <p role="status">{message}</p>
-    </section>
+    </div>
   )
 }

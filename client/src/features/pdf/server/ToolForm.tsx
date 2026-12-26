@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { RegionPicker } from './RegionPicker'
+import { toPdfBox, type PreviewPage, type Rect } from './region'
+import { useRef, useState } from 'react'
 import { ArrowLeft, ChevronRight, Download, Eye, Play, Search } from 'lucide-react'
 import { pageList, resolve, title, toolTitle, type Params, type Schema, type Tool, type Translate } from './schema'
 
@@ -7,6 +9,7 @@ export const action = 'inline-flex items-center justify-center gap-1.5 rounded-l
 export const primary = `${action} bg-primary text-primary-foreground hover:bg-primary/90`
 
 const viLabels: Record<string, string> = {
+  figure: 'Số thứ tự hình', level: 'Cấp mục', style: 'Kiểu',
   snap_grid: 'Bước lưới (pt)', unit: 'Đơn vị', status: 'Trạng thái',
   pages: 'Các trang', page: 'Trang', query: 'Từ khóa', text: 'Văn bản', color: 'Màu',
   width: 'Chiều rộng', height: 'Chiều cao', font_size: 'Cỡ chữ', angle: 'Góc',
@@ -37,14 +40,62 @@ function isList(field: Schema) {
   return field.type === 'array' && (isNumber(listType(field)) || listType(field) === 'string')
 }
 
-function Field({ name, schema, root, required, t }: {
-  name: string; schema: Schema; root: Schema; required: boolean; t: Translate
+function Rows({ name, field, root, t, required }: {
+  name: string; field: Schema; root: Schema; t: Translate; required: boolean
+}) {
+  const minimum = required ? field.minItems ?? 0 : 0
+  const [rows, setRows] = useState(() => Array.from({length: required ? Math.max(minimum,1) : 0}, (_,i)=>i))
+  const next = useRef(rows.length)
+  const [raw,setRaw] = useState(false)
+  const item = resolve(field.items ?? {},root)
+  const columns = Object.entries(item.properties ?? {})
+  const label = fieldLabel(name,field,t)
+  return <fieldset className="min-w-0 space-y-2">
+    <legend className="text-sm font-medium">{label}</legend>
+    <fieldset disabled={raw} hidden={raw} className="min-w-0 space-y-2">
+      <input type="hidden" name={name+'.rows'} value={rows.join(',')}/>
+      {rows.map((id,i) => {
+        const prefix = name+'.'+id+'.'
+        return <div key={id} className="space-y-2 border-b pb-2">
+          {columns.map(([key,schema])=>
+            <Field key={key} name={key} prefix={prefix} schema={schema} root={root} required={!!item.required?.includes(key)} t={t}/>)}
+          {name === 'points' && <div className="grid grid-cols-2 gap-2">
+            {['X','Y'].map(axis=><label key={axis}>{axis}<input className={input} type="number" name={prefix+axis} step="any" required/></label>)}
+          </div>}
+          {name === 'fields' && <>
+            <label>{t('Field name','Tên trường')}<input className={input} name={prefix+'key'} required/></label>
+            <label>{t('Value','Giá trị')}<input className={input} name={prefix+'value'}/></label>
+            <label><input type="checkbox" name={prefix+'boolean'}/> {t('Checkbox (true/false)','Ô đánh dấu (true/false)')}</label>
+          </>}
+          {rows.length > minimum && <button className={action} type="button" onClick={()=>setRows(rows.filter(n=>n!==id))}>{t('Remove','Bỏ')} {i+1}</button>}
+        </div>
+      })}
+      {required && !rows.length && <label><input type="checkbox" required/> {t('Clear all entries','Xóa toàn bộ mục')}</label>}
+      <button className={action+' text-primary'} type="button" disabled={rows.length >= (field.maxItems ?? 500)}
+        onClick={()=>setRows([...rows,next.current++])}>+ {t('Add entry','Thêm mục')}</button>
+    </fieldset>
+    <button className={action+' text-muted-foreground'} type="button" onClick={()=>setRaw(!raw)}>
+      {raw ? t('Use form','Dùng biểu mẫu') : t('Advanced input','Nhập nâng cao')}
+    </button>
+    <textarea hidden={!raw} disabled={!raw} className={input} name={name} aria-label={label} placeholder="JSON" required={required}/>
+  </fieldset>
+}
+
+function Field({ name, schema, root, required, t, prefix = '' }: {
+  prefix?: string; name: string; schema: Schema; root: Schema; required: boolean; t: Translate
 }) {
   const field = resolve(schema, root)
   const label = fieldLabel(name, field, t)
   const value = field.default
-  const common = { name, required, className: input, defaultValue: String(value ?? '') }
+  if (!prefix && (field.type === 'array' && (name === 'points' || (field.items && resolve(field.items,root).properties)) ||
+    field.type === 'object' && name === 'fields')) {
+    return <Rows name={name} field={field} root={root} required={required} t={t}/>
+  }
+  const common = { name: prefix + name, required, className: input, defaultValue: String(value ?? '') }
   const numeric = isNumber(field.type)
+  if (name === 'color' && typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value)) {
+    return <label className="block">{label}<input {...common} type="color" className="block h-10 w-full"/></label>
+  }
   if (name === 'accept_data_loss') return <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
     <input className="mt-1" type="checkbox" name={name} required value="true" />
     {t('I accept that PDF/A conversion may remove metadata, hidden annotations, scripts and presentation settings. Keep the original.', 'Tôi đồng ý chuyển sang PDF/A dù có thể mất siêu dữ liệu, ghi chú ẩn, tập lệnh và thiết lập trình chiếu. Hãy giữ bản gốc.')}
@@ -102,8 +153,42 @@ export async function readParams(data: FormData, root: Schema, pageCount: number
       params[name] = name === 'documents' ? encoded : encoded[0]
       continue
     }
+    if (data.has(name+'.rows')) {
+      const field = resolve(schema,root)
+      const item = resolve(field.items ?? {}, root)
+      const ids = String(data.get(name+'.rows')).split(',').filter(Boolean)
+      if (!ids.length && !root.required?.includes(name)) continue
+      const rows: unknown[] = []
+      const entries = new Map<string, string | boolean>()
+      for (const id of ids) {
+        const prefix = name+'.'+id+'.'
+        const get = (key:string) => String(data.get(prefix+key) ?? '')
+        if (name === 'points') {
+          rows.push([Number(get('X')),Number(get('Y'))])
+        } else if (name === 'fields') {
+          const key = get('key'), value = get('value')
+          if (entries.has(key)) throw Error(t('Duplicate field name','Trùng tên trường'))
+          if (get('boolean') && !['true','false'].includes(value)) throw Error(t('Enter true or false','Nhập true hoặc false'))
+          entries.set(key,get('boolean') ? value === 'true' : value)
+        } else {
+          const record = new FormData()
+          for (const key of Object.keys(item.properties ?? {})) record.set(key,get(key))
+          rows.push(await readParams(record, {...item,$defs:root.$defs}, pageCount,t))
+        }
+      }
+      params[name] = name === 'fields' ? Object.fromEntries(entries) : rows
+      continue
+    }
     const raw = String(data.get(name) ?? '')
     if (!raw) continue
+    if (name === 'bbox' && isList(resolve(schema,root))) {
+      const box = raw.split(',').map(part => part.trim() ? Number(part) : NaN)
+      if (box.length !== 4 || !box.every(Number.isFinite) || box[0]>=box[2] || box[1]>=box[3]) {
+        throw Error(t('Select a region with width and height.', 'Chọn vùng có chiều rộng và chiều cao.'))
+      }
+      params[name] = box
+      continue
+    }
     const field = resolve(schema, root)
     const invalid = t('Check the value for ', 'Kiểm tra giá trị của ') + fieldLabel(name, field, t)
     if (name === 'default' && data.get('kind') === 'checkbox') {
@@ -125,13 +210,42 @@ export async function readParams(data: FormData, root: Schema, pageCount: number
   return params
 }
 
-export function ToolForm({ tools, pageCount, t, submit, reset }: {
-  tools: Tool[]; pageCount: number; t: Translate; submit: (tool: Tool, params: Params) => void; reset: () => void
+function RegionField({ renderPage, t, pageCount }: {
+  renderPage: RenderPage; t: Translate; pageCount: number
+}) {
+  const [image, setImage] = useState<PreviewPage>()
+  const [rect, setRect] = useState<Rect>([.1,.1,.9,.9])
+  const [page, setPage] = useState('1')
+  return <>
+    <label className="block">{t('Page','Trang')}
+      <input name="page" type="number" required min={1} max={pageCount} value={page} className={input}
+        onChange={e=>{setPage(e.target.value); setImage(undefined)}}/>
+    </label>
+    <button className={action} type="button" disabled={!Number.isInteger(+page) || +page < 1 || +page > pageCount}
+      onClick={()=>image ? setImage(undefined) : void renderPage(+page, setImage)}>
+      {image ? t('Use full page','Dùng cả trang') : t('Select a region','Khoanh vùng')}
+    </button>
+    {image && <>
+      <RegionPicker page={image} t={t} rect={rect} change={setRect} hint={t('Drag to select an area.','Kéo để chọn vùng.')}/>
+      <input type="hidden" name="bbox" value={toPdfBox(image,rect).join(',')}/>
+    </>}
+    {!image && <details>
+      <summary>{t('Exact region (pt)','Tọa độ chính xác (pt)')}</summary>
+      <input className={input} name="bbox" aria-label={t('Region','Vùng')} placeholder="x₁, y₁, x₂, y₂"/>
+    </details>}
+  </>
+}
+
+type RenderPage = (page: number, receive: (image: PreviewPage) => void) => Promise<boolean | undefined>
+
+export function ToolForm({ renderPage, tools, pageCount, t, submit, reset }: {
+  renderPage: RenderPage; tools: Tool[]; pageCount: number; t: Translate; submit: (tool: Tool, params: Params) => void; reset: () => void
 }) {
   const [query, setQuery] = useState('')
   const [tool, setTool] = useState<Tool>()
   const [error, setError] = useState('')
-  const matches = tools.filter(item => `${toolTitle(item.name, t)} ${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const fold = (value:string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+  const matches = tools.filter(item => fold(`${toolTitle(item.name, t)} ${item.name} ${item.description}`).includes(fold(query.trim())))
   if (!tool) return <div>
     <label className="relative block">
       <Search size={15} className="absolute top-2.5 left-2.5 text-muted-foreground" />
@@ -140,7 +254,7 @@ export function ToolForm({ tools, pageCount, t, submit, reset }: {
     </label>
     <div className="mt-3 divide-y divide-border">
       {!matches.length && <p>{t('No matching tools.', 'Không tìm thấy công cụ.')}</p>}
-      {matches.map(item => <button key={item.name} className="flex w-full items-center gap-2 py-3 text-left hover:text-primary" onClick={() => setTool(item)}>
+      {matches.map(item => <button key={item.name} className="flex w-full items-center gap-2 py-3 text-left hover:text-primary" onClick={() => {reset(); setTool(item)}}>
         <span className="min-w-0 flex-1"><span className="font-medium">{toolTitle(item.name, t)}</span>
           <span className="mt-1 block text-xs text-muted-foreground">{item.description === toolTitle(item.name, t) ? item.mutating ? t('Preview before applying', 'Xem trước khi áp dụng') : t('Read only', 'Chỉ đọc') : item.description}</span></span>
         <ChevronRight size={15} />
@@ -148,6 +262,11 @@ export function ToolForm({ tools, pageCount, t, submit, reset }: {
     </div>
   </div>
   const root = tool.input_schema
+  const regional = ['pdf.ocr','pdf.make_searchable','pdf.extract_complex'].includes(tool.name)
+  const fields = Object.entries(root.properties ?? {}).filter(([key]) => !regional || !['page','bbox'].includes(key))
+  const extra = fields.filter(([key]) => !root.required?.includes(key) && ['min_confidence','case_sensitive','whole_word','limit','scale','include_data','opacity','font_size','angle','color'].includes(key))
+  const renderField = ([key, schema]: [string, Schema]) =>
+    <Field key={key} name={key} schema={schema} root={root} required={!!root.required?.includes(key)} t={t} />
   return <form className="space-y-3" onSubmit={async event => {
     event.preventDefault()
     setError('')
@@ -160,9 +279,16 @@ export function ToolForm({ tools, pageCount, t, submit, reset }: {
     <h3 className="text-sm font-semibold">{toolTitle(tool.name, t)}</h3>
     {tool.description !== toolTitle(tool.name, t) && <p className="text-xs text-muted-foreground">{tool.description}</p>}
     {root.properties?.page && root.properties?.start_page && <p className="text-xs text-muted-foreground">{t('Choose a single page or a page range.', 'Chọn một trang hoặc một khoảng trang.')}</p>}
-    {root.properties?.snap_grid && <p className="text-xs text-muted-foreground">{t('Use PDF points from the lower left, e.g. [[20,30],[80,30]]. For 1:50 enter 50.', 'Nhập tọa độ PDF từ góc dưới trái, ví dụ [[20,30],[80,30]]. Tỉ lệ 1:50 nhập 50.')}</p>}
+    {root.properties?.snap_grid && <p className="text-xs text-muted-foreground">{t('Use PDF points from the lower left. For 1:50 enter 50.', 'Nhập tọa độ PDF từ góc dưới trái. Tỉ lệ 1:50 nhập 50.')}</p>}
     {root.properties?.password && <p className="text-xs text-muted-foreground">{t('The password is sent to the server for this operation.', 'Mật khẩu được gửi lên máy chủ cho thao tác này.')}</p>}
-    {Object.entries(root.properties ?? {}).map(([key, schema]) => <Field key={key} name={key} schema={schema} root={root} required={!!root.required?.includes(key)} t={t} />)}
+    {regional && <RegionField renderPage={renderPage} t={t} pageCount={pageCount}/>}
+    {(tool.name.includes('ocr') || tool.name.includes('searchable')) &&
+      <p>{t('Review accents and numbers in OCR results.', 'Kiểm tra lại dấu tiếng Việt và chữ số sau khi nhận dạng.')}</p>}
+    {fields.filter(field => !extra.includes(field)).map(renderField)}
+    {!!extra.length && <details className="space-y-2">
+      <summary>{t('More options','Tùy chọn khác')}</summary>
+      {extra.map(renderField)}
+    </details>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
     <button type="submit" className={`${primary} w-full`}>{tool.name === 'pdf.encrypt' ? <><Download size={15} />{t('Download encrypted PDF', 'Tải PDF đã mã hóa')}</> : tool.mutating ? <><Eye size={15} />{t('Preview edits', 'Xem trước chỉnh sửa')}</> : <><Play size={15} />{t('Run tool', 'Chạy công cụ')}</>}</button>
   </form>

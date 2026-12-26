@@ -1,5 +1,31 @@
 # PDF Studio verification
 
+## Workspace redesign verification
+
+Windows, local Next.js production build, Playwright Chromium and the loopback FastAPI service. Fixtures were generated locally with pdf-lib and synthetic images. The comparison starts at commit `6aecdc8`.
+
+| Surface | Before | After |
+| --- | --- | --- |
+| Home | [Open](workspace-qa/before.png) | [Search and ten shortcuts](workspace-qa/home1366.png) |
+| Edit at 1366 × 768 | [Merge](workspace-qa/before-tools.png) | [Merge](workspace-qa/merge-after.png) |
+| Edit at 375 × 812 | [Side panel](workspace-qa/before-mobile.png) | [Bottom sheet](workspace-qa/phone-after.png) |
+
+[Viewport matrix](workspace-qa/matrix.png) covers the Vietnamese home and rotate panel at 1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 430×932, 390×844, 375×812, 320×568 and 844×390. The checked outer elements had no horizontal overflow above two pixels. Reviewed the English local tool panels in dark mode at 320×568. Also inspected the [page grid](workspace-qa/tools1366.png), [dark mode](workspace-qa/dark.png) and [rotated crop](workspace-qa/rotated.png). The mobile run included a synthetic pinch, touch input, orientation change and a reduced viewport for keyboard space.
+
+### Browser exercises across iterations
+
+- Opened 1, 8 and 100 page files, invalid input, image-only pages and a fillable form. Checked drag feedback, three-file drop, thumbnails, navigation, search, fit width/page, highlighting a selection, reading mode, command dialog, Escape, keyboard movement and annotation export. A drawn test signature survived download and reopen. A highlight survived draft recovery after reload.
+- Exercised all 30 local operations across generated documents. Merged, rotated, undid and redid, cropped, stamped, numbered, inserted, reordered, deleted and added text and an image. Downloaded a split ZIP and image ZIP. Reopened the 16-page PDF. Verified AcroForm text by reading the downloaded field. Ran batch processing to ZIP availability. Created PDFs from an image and from a grayscale scan with corner correction.
+- A [font comparison](workspace-qa/font.png) showed missing glyphs with Noto Sans subsetting even when extraction succeeded. Full embedding produced the lower two lines. Verified the [rendered export](workspace-qa/edited.png) after the change. Full embedding increases file size per text edit.
+- Ran region OCR on a synthetic image, previewed bookmarks, rejected and accepted separate server rotation previews and compared two pages across versions. Removed the generated server copies. The service reported AI disabled. Live proposals, citations against a model and answer quality remain unverified.
+- Four open and close cycles of a 100-page fixture ended with zero live page workers and roughly 9–10 MiB JavaScript heap after forced collection. This short sample covers neither long sessions nor native GPU allocations.
+
+### Checks and remaining scope
+
+From `client`, set `PYTHON` to the standalone full environment's Python for PDFium. `npm.cmd test` passed 63 tests, including rotated watermark bounds and pixel coverage for inserted English and Vietnamese text. `node_modules/.bin/tsc.cmd --noEmit --incremental false` and `npm.cmd run build` passed. Backend code was unchanged. Backend coverage here is the browser integration run.
+
+Physical cameras, native phone keyboards, assistive technology, other browser engines, exhaustive advanced operation combinations and a full WCAG audit remain open. The watermark preview estimates typography. Check the applied copy before distribution. OCR may lose Vietnamese accents.
+
 ## Citation regions
 
 `npm test` passed 61 cases including four rotations at two scales, crop offsets and clipping. TypeScript and the production build passed. `python -m pytest tests/test_pdf_workspace.py tests/test_pdf_assistant.py tests/test_pdf_index_jobs.py -q` passed 50 cases with one AnyIO warning. A subsequent assistant-only run passed 29 cases including duplicate, oversized and non-string evidence lists. Counts overlap. Model traffic was intercepted. See [OCR results](OCR_BENCHMARK.md) for the language issue.
